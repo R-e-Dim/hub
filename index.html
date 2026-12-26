@@ -6,111 +6,20 @@
   <meta name="theme-color" content="#121214" />
   <title>Хаб приложений</title>
   <style>
-    :root {
-      --bg: #121214;
-      --surface: #1b1b1f;
-      --surface-2: #242429;
-      --border: #313138;
-      --text: #f3f3f6;
-      --muted: #a1a1ad;
-      --accent: #ff8c1a;
-      --accent-soft: rgba(255, 140, 26, 0.14);
-      --radius: 18px;
-    }
-
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 20px 16px 40px;
-    }
-
-    .wrap {
-      max-width: 720px;
-      margin: 0 auto;
-    }
-
-    header {
-      margin-bottom: 20px;
-    }
-
-    h1 {
-      margin: 0 0 6px;
-      font-size: 26px;
-    }
-
-    .subtitle {
-      margin: 0;
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    .grid {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .app-card {
-      display: grid;
-      grid-template-columns: 64px 1fr;
-      align-items: center;
-      gap: 14px;
-      text-decoration: none;
-      color: inherit;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      border-radius: var(--radius);
-      padding: 14px;
-      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
-    }
-
-    .app-card:hover {
-      background: var(--surface-2);
-      border-color: var(--accent);
-    }
-
-    .app-card:active {
-      transform: scale(0.99);
-    }
-
-    .app-icon {
-      width: 64px;
-      height: 64px;
-      border-radius: 14px;
-      object-fit: cover;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 26px;
-    }
-
-    .app-card h2 {
-      margin: 0 0 4px;
-      font-size: 18px;
-    }
-
-    .app-card p {
-      margin: 0 0 8px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .app-path {
-      display: inline-block;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      color: var(--muted);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
+    :root { --bg:#121214; --surface:#1b1b1f; --surface-2:#242429; --border:#313138; --text:#f3f3f6; --muted:#a1a1ad; --accent:#ff8c1a; --radius:18px; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); padding:20px 16px 40px; }
+    .wrap { max-width:720px; margin:0 auto; }
+    header { margin-bottom:20px; }
+    h1 { margin:0 0 6px; font-size:26px; }
+    .subtitle { margin:0; color:var(--muted); font-size:14px; }
+    .grid { display:flex; flex-direction:column; gap:12px; }
+    .app-card { display:grid; grid-template-columns:64px 1fr; align-items:center; gap:14px; text-decoration:none; color:inherit; background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--accent); border-radius:var(--radius); padding:14px; transition:0.12s ease; }
+    .app-card:hover { background:var(--surface-2); border-color:var(--accent); }
+    .app-icon { width:64px; height:64px; border-radius:14px; object-fit:cover; background:#18181b; }
+    .app-card h2 { margin:0 0 4px; font-size:18px; }
+    .app-card p { margin:0 0 8px; font-size:13px; color:var(--muted); }
+    .app-path { display:inline-block; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; color:var(--muted); background:var(--surface-2); border:1px solid var(--border); padding:2px 8px; border-radius:999px; }
   </style>
 </head>
 <body>
@@ -119,61 +28,49 @@
       <h1>Мой хаб</h1>
       <p class="subtitle">Все приложения в одном месте</p>
     </header>
-
     <main class="grid">
       <a class="app-card" href="./bytbot/">
-        <img class="app-icon" src="./bytbot/icon-192.png" alt="Питомцы"
-             onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'app-icon',textContent:'🐾'}))">
+        <img class="app-icon" src="./bytbot/icon-192.png" alt="Питомцы" />
         <div>
           <h2>Питомцы</h2>
           <p>Вес в граммах, напоминания, фото и уход</p>
           <span class="app-path">/bytbot/</span>
         </div>
       </a>
-
       <a class="app-card" href="./byt/">
-        <img class="app-icon" src="./byt/icon-192.png" alt="Бытовуха"
-             onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'app-icon',textContent:'🏠'}))">
+        <img class="app-icon" src="./byt/icon-192.png" alt="Бытовуха" />
         <div>
           <h2>Бытовуха</h2>
-          <p>Дела, покупки, идеи (со срочными) и DIY</p>
+          <p>Сводка, дела, покупки, места, события и идеи</p>
           <span class="app-path">/byt/</span>
         </div>
       </a>
-
       <a class="app-card" href="./meds/">
-        <img class="app-icon" src="./meds/icon-192.png" alt="Аптечка"
-             onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'app-icon',textContent:'💊'}))">
+        <img class="app-icon" src="./meds/icon-192.png" alt="Аптечка" />
         <div>
           <h2>Аптечка</h2>
-          <p>Учёт лекарств, сроки годности, покупки и животные</p>
+          <p>Лекарства, сроки годности, покупки и животные</p>
           <span class="app-path">/meds/</span>
         </div>
       </a>
-
       <a class="app-card" href="./boardgames/">
-        <img class="app-icon" src="./boardgames/icon-192.png" alt="Настольные игры"
-             onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'app-icon',textContent:'🎲'}))">
+        <img class="app-icon" src="./boardgames/icon-192.png" alt="Настольные игры" />
         <div>
           <h2>Настольные игры</h2>
           <p>Играли, дома, хотим купить, оценки и отзывы</p>
           <span class="app-path">/boardgames/</span>
         </div>
       </a>
-
       <a class="app-card" href="./monster/">
-        <img class="app-icon" src="./monster/icon-192.png" alt="Напитки"
-             onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'app-icon',textContent:'🥤'}))">
+        <img class="app-icon" src="./monster/icon-192.png" alt="Напитки" />
         <div>
           <h2>Напитки</h2>
           <p>Оценка Monster Energy, Arizona и других напитков</p>
           <span class="app-path">/monster/</span>
         </div>
       </a>
-
       <a class="app-card" href="./cult-of-the-lamb-/">
-        <img class="app-icon" src="./cult-of-the-lamb-/icon-192.png" alt="Cult of the Lamb"
-             onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'app-icon',textContent:'🐑'}))">
+        <img class="app-icon" src="./cult-of-the-lamb-/icon-192.png" alt="Cult of the Lamb" />
         <div>
           <h2>Cult of the Lamb</h2>
           <p>Последователи, черты, жертвы и кладбище</p>
