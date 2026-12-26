@@ -4,92 +4,261 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#121214" />
-  <link rel="manifest" href="./manifest.json" />
-  <title>Бытовуха</title>
+  <title>Бытовуха — идеи</title>
   <style>
     :root {
-      --bg:#121214; --surface:#1b1b1f; --surface-2:#242429; --border:#313138;
-      --text:#f3f3f6; --muted:#a1a1ad; --accent:#ff8c1a; --accent-soft:rgba(255,140,26,0.16);
-      --danger:#ff4d4f; --danger-bg:rgba(255,77,79,0.16); --radius:16px;
+      --bg: #121214;
+      --surface: #1b1b1f;
+      --surface-2: #242429;
+      --border: #313138;
+      --text: #f3f3f6;
+      --muted: #a1a1ad;
+      --accent: #ff8c1a;
+      --accent-soft: rgba(255, 140, 26, 0.14);
+      --danger: #ff4d4f;
+      --danger-bg: rgba(255, 77, 79, 0.16);
+      --ok: #2ecc71;
+      --radius: 16px;
     }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); padding-bottom:84px; }
-    header { position:sticky; top:0; z-index:20; background:rgba(18,18,20,0.94); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
-    .brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:18px; }
-    .brand img { width:28px; height:28px; border-radius:8px; }
-    .hub-btn { color:var(--muted); text-decoration:none; font-size:12px; background:var(--surface-2); border:1px solid var(--border); padding:6px 10px; border-radius:999px; }
-    .wrap { max-width:760px; margin:0 auto; padding:14px 16px; }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px; margin-bottom:12px; }
-    .card.urgent { border-color:rgba(255,77,79,0.75); border-left:5px solid var(--danger); background:linear-gradient(90deg,var(--danger-bg),var(--surface) 45%); }
-    .card.done { opacity:0.6; }
-    .card.done .title { text-decoration:line-through; }
-    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:10px; }
-    .stat { background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:12px; }
-    .stat .num { font-size:24px; font-weight:800; color:var(--accent); }
-    input,select,textarea,button { font:inherit; }
-    .ctrl { width:100%; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:12px; padding:10px 12px; outline:none; }
-    .ctrl:focus { border-color:var(--accent); }
-    .btn { border:1px solid var(--border); background:var(--surface-2); color:var(--text); padding:7px 11px; border-radius:10px; font-size:12px; cursor:pointer; }
-    .btn.primary { background:var(--accent); border-color:var(--accent); color:#121214; font-weight:700; }
-    .btn.danger { border-color:rgba(255,77,79,0.5); color:#ff8587; }
-    .badge-urgent { background:var(--danger); color:#fff; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; }
-    .tag { font-size:11px; color:var(--muted); background:var(--surface-2); border:1px solid var(--border); padding:2px 8px; border-radius:999px; }
-    .fab { position:fixed; right:18px; bottom:84px; width:56px; height:56px; border-radius:50%; border:none; background:var(--accent); color:#121214; font-size:30px; font-weight:700; cursor:pointer; box-shadow:0 10px 24px rgba(0,0,0,0.45); z-index:25; }
-    nav.bottom-nav { position:fixed; left:0; right:0; bottom:0; z-index:30; background:rgba(22,22,26,0.96); backdrop-filter:blur(14px); border-top:1px solid var(--border); display:grid; grid-template-columns:repeat(6,1fr); padding:6px 4px calc(6px + env(safe-area-inset-bottom)); }
-    .nav-btn { background:none; border:none; color:var(--muted); display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 2px; border-radius:12px; font-size:11px; cursor:pointer; }
-    .nav-btn svg { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-    .nav-btn.active { color:var(--accent); background:var(--accent-soft); font-weight:600; }
-    dialog { width:min(520px,calc(100% - 24px)); border:1px solid var(--border); border-radius:18px; background:var(--surface); color:var(--text); padding:18px; }
-    dialog::backdrop { background:rgba(0,0,0,0.72); }
-    .form { display:flex; flex-direction:column; gap:12px; }
-    label { display:flex; flex-direction:column; gap:6px; font-size:13px; color:var(--muted); }
-    .check { flex-direction:row; align-items:center; color:var(--text); }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(18, 18, 20, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px 12px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    h1 { margin: 0; font-size: 20px; }
+    .home-link {
+      font-size: 12px;
+      color: var(--muted);
+      text-decoration: none;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    .search-wrap { padding: 12px 16px 0; }
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 10px 16px 4px;
+    }
+
+    input, select, textarea, button { font: inherit; }
+    .control {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      outline: none;
+    }
+    .control:focus { border-color: var(--accent); }
+
+    .list {
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .idea-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .idea-card.urgent {
+      border-color: rgba(255, 77, 79, 0.75);
+      border-left: 5px solid var(--danger);
+      background: linear-gradient(90deg, var(--danger-bg), var(--surface) 45%);
+    }
+
+    .idea-card.done {
+      opacity: 0.6;
+    }
+    .idea-card.done .idea-title {
+      text-decoration: line-through;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .idea-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .urgent-badge {
+      background: var(--danger);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .note {
+      margin-top: 8px;
+      font-size: 13px;
+      color: #d6d6de;
+      white-space: pre-wrap;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #121214; font-weight: 700; }
+    .btn.danger { border-color: rgba(255, 77, 79, 0.5); color: #ff8587; }
+
+    .fab {
+      position: fixed;
+      right: 20px;
+      bottom: 22px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: #121214;
+      font-size: 32px;
+      line-height: 1;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      z-index: 30;
+    }
+
+    dialog {
+      width: min(520px, calc(100% - 24px));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--surface);
+      color: var(--text);
+      padding: 18px;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.72); }
+    .form-grid { display: flex; flex-direction: column; gap: 12px; }
+    label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
+    .check-row {
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; }
+    .empty { text-align: center; color: var(--muted); padding: 48px 16px; }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand"><img src="./icon-192.png" alt="" /><span>Бытовуха</span></div>
-    <a class="hub-btn" href="../">← Хаб</a>
+    <div class="topbar">
+      <h1>Бытовуха — Идеи</h1>
+      <a class="home-link" href="../">← Хаб</a>
+    </div>
   </header>
 
-  <main class="wrap" id="view"></main>
-  <button class="fab" id="fab" title="Добавить">+</button>
+  <div class="search-wrap">
+    <input class="control" id="searchInput" type="search" placeholder="Поиск по идеям..." />
+  </div>
 
-  <nav class="bottom-nav" id="bottomNav">
-    <button class="nav-btn active" data-tab="home">
-      <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg>
-      <span>Дом</span>
-    </button>
-    <button class="nav-btn" data-tab="tasks">
-      <svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>
-      <span>Дела</span>
-    </button>
-    <button class="nav-btn" data-tab="shop">
-      <svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
-      <span>Покупки</span>
-    </button>
-    <button class="nav-btn" data-tab="places">
-      <svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
-      <span>Места</span>
-    </button>
-    <button class="nav-btn" data-tab="events">
-      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
-      <span>События</span>
-    </button>
-    <button class="nav-btn" data-tab="ideas">
-      <svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.7.5 1.2 1.3 1.4 2.1h4.2c.2-.8.7-1.6 1.4-2.1A6 6 0 0 0 12 3z"/></svg>
-      <span>Идеи</span>
-    </button>
-  </nav>
+  <div class="filters">
+    <select class="control" id="categoryFilter">
+      <option value="all">Все категории</option>
+      <option value="Съёмки: весна">Съёмки: весна</option>
+      <option value="Съёмки: лето">Съёмки: лето</option>
+      <option value="Съёмки: осень">Съёмки: осень</option>
+      <option value="Съёмки: зима">Съёмки: зима</option>
+      <option value="DIY">DIY</option>
+      <option value="Дом / быт">Дом / быт</option>
+      <option value="Другое">Другое</option>
+    </select>
+    <select class="control" id="statusFilter">
+      <option value="all">Все</option>
+      <option value="urgent">Только срочные</option>
+      <option value="active">Активные</option>
+      <option value="done">Выполненные</option>
+    </select>
+  </div>
 
-  <dialog id="dlg">
-    <form method="dialog" class="form" id="dlgForm">
-      <h3 id="dlgTitle" style="margin:0;">Новая запись</h3>
+  <main class="list" id="list"></main>
+  <button class="fab" id="addBtn" type="button" title="Добавить идею">+</button>
+
+  <dialog id="ideaDialog">
+    <form method="dialog" class="form-grid" id="ideaForm">
+      <h2 id="dialogTitle" style="margin:0;font-size:18px;">Новая идея</h2>
       <input type="hidden" id="editId" />
-      <label>Название * <input class="ctrl" id="fTitle" required /></label>
-      <label id="catWrap">Категория
-        <select class="ctrl" id="fCat">
+
+      <label>
+        Название *
+        <input class="control" id="titleInput" required placeholder="Например, снять видео на прогулке" />
+      </label>
+
+      <label>
+        Категория
+        <select class="control" id="categorySelect">
           <option value="Съёмки: весна">Съёмки: весна</option>
           <option value="Съёмки: лето">Съёмки: лето</option>
           <option value="Съёмки: осень">Съёмки: осень</option>
@@ -99,588 +268,173 @@
           <option value="Другое">Другое</option>
         </select>
       </label>
-      <label>Заметка <textarea class="ctrl" id="fNote" rows="3"></textarea></label>
-      <label class="check" id="urgentWrap"><input type="checkbox" id="fUrgent" /> <span>Срочно</span></label>
-      <div class="row" style="justify-content:flex-end;">
-        <button class="btn" type="button" id="dlgCancel">Отмена</button>
+
+      <label>
+        Заметка
+        <textarea class="control" id="noteInput" rows="3" placeholder="Детали, материалы, референсы..."></textarea>
+      </label>
+
+      <label class="check-row">
+        <input type="checkbox" id="ideaUrgentInput" />
+        <span>Срочная идея</span>
+      </label>
+
+      <div class="modal-actions">
+        <button class="btn" type="button" id="cancelBtn">Отмена</button>
         <button class="btn primary" type="submit">Сохранить</button>
       </div>
     </form>
   </dialog>
 
   <script>
-    const KEY = 'byt_full_v1';
-    const def = {
-      tasks: [{id:'t1',title:'Убрать всё лишнее из зала',note:'Общее',done:false,urgent:true}],
-      shop: [{id:'s1',title:'Корм и наполнитель',note:'',done:false,urgent:false}],
-      places: [{id:'p1',title:'Внутренний двор',note:'Прогулка',done:false,urgent:false}],
-      events: [{id:'e1',title:'Ветеринарный осмотр',note:'Планово',done:false,urgent:false}],
-      ideas: [{id:'i1',title:'Съёмки в парке',note:'Осень / референсы',done:false,urgent:true,cat:'Съёмки: осень'}]
-    };
-    let db = load();
-    let tab = 'home';
-    let search = '';
-    let onlyUrgent = false;
+    const STORAGE_KEY = 'byt_ideas_v1';
+    let ideas = loadIdeas();
 
-    function load(){ try { return {...def, ...JSON.parse(localStorage.getItem(KEY)||'{}')}; } catch { return structuredClone(def); } }
-    function save(){ localStorage.setItem(KEY, JSON.stringify(db)); }
-    const esc = s => String(s||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+    const listEl = document.getElementById('list');
+    const dialog = document.getElementById('ideaDialog');
+    const form = document.getElementById('ideaForm');
 
-    function render(){
-      const v = document.getElementById('view');
-      document.getElementById('fab').style.display = tab === 'home' ? 'none' : 'grid';
-      if(tab === 'home'){
-        const activeTasks = db.tasks.filter(x=>!x.done).length;
-        const urgentIdeas = db.ideas.filter(x=>!x.done && x.urgent).length;
-        v.innerHTML = `
-          <div class="card">
-            <h2 style="margin:0 0 4px;">Сводка</h2>
-            <div style="color:var(--muted);font-size:13px;">Общий список дел и идей</div>
-            <div class="stats">
-              <div class="stat"><div class="num">${activeTasks}</div><div>Активных дел</div></div>
-              <div class="stat"><div class="num">${db.shop.filter(x=>!x.done).length}</div><div>Покупок</div></div>
-              <div class="stat"><div class="num">${urgentIdeas}</div><div>Срочных идей</div></div>
-            </div>
-          </div>`;
+    function loadIdeas() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveIdeas() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(ideas));
+    }
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;');
+    }
+
+    function render() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const cat = document.getElementById('categoryFilter').value;
+      const st = document.getElementById('statusFilter').value;
+
+      const filtered = ideas
+        .filter(i => {
+          if (q && !`${i.title} ${i.note} ${i.category}`.toLowerCase().includes(q)) return false;
+          if (cat !== 'all' && i.category !== cat) return false;
+          if (st === 'urgent' && !i.urgent) return false;
+          if (st === 'active' && i.done) return false;
+          if (st === 'done' && !i.done) return false;
+          return true;
+        })
+        .sort((a, b) => {
+          if (!!a.done !== !!b.done) return Number(!!a.done) - Number(!!b.done);
+          if (!!a.urgent !== !!b.urgent) return Number(!!b.urgent) - Number(!!a.urgent);
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty">Идей пока нет. Нажмите «+», чтобы добавить первую.</div>`;
         return;
       }
-      const items = (db[tab]||[])
-        .filter(x => (!search || `${x.title} ${x.note} ${x.cat||''}`.toLowerCase().includes(search)) && (!onlyUrgent || x.urgent))
-        .sort((a,b) => (a.done-b.done) || (b.urgent-a.urgent));
 
-      v.innerHTML = `
-        <div class="row" style="margin-bottom:10px;">
-          <input class="ctrl" style="flex:1;" placeholder="Поиск..." value="${esc(search)}" oninput="search=this.value.toLowerCase();
-    const FB_KEY = 'byt_fb_url_v1';
-    const hdr = document.querySelector('header');
-    const syncBtn = document.createElement('button');
-    syncBtn.className = 'hub-btn';
-    syncBtn.textContent = 'Синк / JSON';
-    syncBtn.style.cursor = 'pointer';
-    hdr.appendChild(syncBtn);
-
-    async function pullFirebase(){
-      const url = localStorage.getItem(FB_KEY);
-      if(!url) return;
-      try {
-        const r = await fetch(url);
-        if(!r.ok) return;
-        const remote = await r.json();
-        if(remote && typeof remote === 'object'){
-          db = {...def, ...remote};
-          localStorage.setItem(KEY, JSON.stringify(db));
-          render();
-        }
-      } catch {}
-    }
-    const origSave = save;
-    save = function(){
-      origSave();
-      const url = localStorage.getItem(FB_KEY);
-      if(url){
-        fetch(url, {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(db)}).catch(()=>{});
-      }
-    };
-    syncBtn.onclick = ()=>{
-      document.getElementById('fbUrl').value = localStorage.getItem(FB_KEY) || '';
-      document.getElementById('cfgDlg').showModal();
-    };
-    document.getElementById('cfgClose').onclick = ()=>document.getElementById('cfgDlg').close();
-    document.getElementById('cfgForm').onsubmit = async (e)=>{
-      e.preventDefault();
-      const u = document.getElementById('fbUrl').value.trim();
-      if(u) localStorage.setItem(FB_KEY, u); else localStorage.removeItem(FB_KEY);
-      document.getElementById('cfgDlg').close();
-      await pullFirebase();
-      save();
-    };
-    document.getElementById('btnExport').onclick = ()=>{
-      const blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'byt-backup.json';
-      a.click();
-    };
-    document.getElementById('fileImport').onchange = async (e)=>{
-      const file = e.target.files?.[0];
-      if(!file) return;
-      try {
-        const data = JSON.parse(await file.text());
-        db = {...def, ...data};
-        save(); render();
-        document.getElementById('cfgDlg').close();
-      } catch { alert('Неверный JSON'); }
-    };
-    if('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
-    pullFirebase();
-
-    render();" />
-          <button class="btn ${onlyUrgent?'primary':''}" onclick="onlyUrgent=!onlyUrgent;
-    const FB_KEY = 'byt_fb_url_v1';
-    const hdr = document.querySelector('header');
-    const syncBtn = document.createElement('button');
-    syncBtn.className = 'hub-btn';
-    syncBtn.textContent = 'Синк / JSON';
-    syncBtn.style.cursor = 'pointer';
-    hdr.appendChild(syncBtn);
-
-    async function pullFirebase(){
-      const url = localStorage.getItem(FB_KEY);
-      if(!url) return;
-      try {
-        const r = await fetch(url);
-        if(!r.ok) return;
-        const remote = await r.json();
-        if(remote && typeof remote === 'object'){
-          db = {...def, ...remote};
-          localStorage.setItem(KEY, JSON.stringify(db));
-          render();
-        }
-      } catch {}
-    }
-    const origSave = save;
-    save = function(){
-      origSave();
-      const url = localStorage.getItem(FB_KEY);
-      if(url){
-        fetch(url, {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(db)}).catch(()=>{});
-      }
-    };
-    syncBtn.onclick = ()=>{
-      document.getElementById('fbUrl').value = localStorage.getItem(FB_KEY) || '';
-      document.getElementById('cfgDlg').showModal();
-    };
-    document.getElementById('cfgClose').onclick = ()=>document.getElementById('cfgDlg').close();
-    document.getElementById('cfgForm').onsubmit = async (e)=>{
-      e.preventDefault();
-      const u = document.getElementById('fbUrl').value.trim();
-      if(u) localStorage.setItem(FB_KEY, u); else localStorage.removeItem(FB_KEY);
-      document.getElementById('cfgDlg').close();
-      await pullFirebase();
-      save();
-    };
-    document.getElementById('btnExport').onclick = ()=>{
-      const blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'byt-backup.json';
-      a.click();
-    };
-    document.getElementById('fileImport').onchange = async (e)=>{
-      const file = e.target.files?.[0];
-      if(!file) return;
-      try {
-        const data = JSON.parse(await file.text());
-        db = {...def, ...data};
-        save(); render();
-        document.getElementById('cfgDlg').close();
-      } catch { alert('Неверный JSON'); }
-    };
-    if('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
-    pullFirebase();
-
-    render();">Срочные</button>
-        </div>
-        ${items.length ? items.map(x=>`
-          <article class="card ${x.urgent?'urgent':''} ${x.done?'done':''}">
-            <div class="row" style="justify-content:space-between;">
-              <strong class="title">${esc(x.title)}</strong>
-              ${x.urgent?'<span class="badge-urgent">СРОЧНО</span>':''}
-            </div>
-            ${x.cat?`<div style="margin-top:6px;"><span class="tag">${esc(x.cat)}</span></div>`:''}
-            ${x.note?`<div style="margin-top:8px;color:#d6d6de;font-size:13px;">${esc(x.note)}</div>`:''}
-            <div class="row" style="margin-top:10px;">
-              <button class="btn" onclick="toggle('${tab}','${x.id}','done')">${x.done?'Вернуть':'Готово'}</button>
-              <button class="btn" onclick="toggle('${tab}','${x.id}','urgent')">${x.urgent?'Не срочно':'Срочно'}</button>
-              <button class="btn" onclick="editItem('${tab}','${x.id}')">Изменить</button>
-              <button class="btn danger" onclick="delItem('${tab}','${x.id}')">Удалить</button>
-            </div>
-          </article>
-        `).join('') : '<div class="card" style="text-align:center;color:var(--muted);">Пусто</div>'}
-      `;
+      listEl.innerHTML = filtered.map(i => `
+        <article class="idea-card ${i.urgent ? 'urgent' : ''} ${i.done ? 'done' : ''}">
+          <div class="card-head">
+            <h3 class="idea-title">${escapeHtml(i.title)}</h3>
+            ${i.urgent ? '<span class="urgent-badge">СРОЧНО</span>' : ''}
+          </div>
+          <div class="badges">
+            <span class="tag">${escapeHtml(i.category || 'Другое')}</span>
+          </div>
+          ${i.note ? `<div class="note">${escapeHtml(i.note)}</div>` : ''}
+          <div class="actions">
+            <button class="btn" onclick="toggleDone('${i.id}')">${i.done ? 'Вернуть' : 'Готово'}</button>
+            <button class="btn" onclick="toggleUrgent('${i.id}')">${i.urgent ? 'Снять срочность' : 'Срочно'}</button>
+            <button class="btn" onclick="openEdit('${i.id}')">Изменить</button>
+            <button class="btn danger" onclick="deleteIdea('${i.id}')">Удалить</button>
+          </div>
+        </article>
+      `).join('');
     }
 
-    window.toggle = (t,id,k)=>{ const it=db[t].find(x=>x.id===id); if(!it)return; it[k]=!it[k]; save(); 
-    const FB_KEY = 'byt_fb_url_v1';
-    const hdr = document.querySelector('header');
-    const syncBtn = document.createElement('button');
-    syncBtn.className = 'hub-btn';
-    syncBtn.textContent = 'Синк / JSON';
-    syncBtn.style.cursor = 'pointer';
-    hdr.appendChild(syncBtn);
-
-    async function pullFirebase(){
-      const url = localStorage.getItem(FB_KEY);
-      if(!url) return;
-      try {
-        const r = await fetch(url);
-        if(!r.ok) return;
-        const remote = await r.json();
-        if(remote && typeof remote === 'object'){
-          db = {...def, ...remote};
-          localStorage.setItem(KEY, JSON.stringify(db));
-          render();
-        }
-      } catch {}
+    function openAdd() {
+      document.getElementById('dialogTitle').textContent = 'Новая идея';
+      document.getElementById('editId').value = '';
+      form.reset();
+      dialog.showModal();
     }
-    const origSave = save;
-    save = function(){
-      origSave();
-      const url = localStorage.getItem(FB_KEY);
-      if(url){
-        fetch(url, {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(db)}).catch(()=>{});
-      }
+
+    window.openEdit = function(id) {
+      const i = ideas.find(x => x.id === id);
+      if (!i) return;
+      document.getElementById('dialogTitle').textContent = 'Редактировать идею';
+      document.getElementById('editId').value = i.id;
+      document.getElementById('titleInput').value = i.title || '';
+      document.getElementById('categorySelect').value = i.category || 'Другое';
+      document.getElementById('noteInput').value = i.note || '';
+      document.getElementById('ideaUrgentInput').checked = !!i.urgent;
+      dialog.showModal();
     };
-    syncBtn.onclick = ()=>{
-      document.getElementById('fbUrl').value = localStorage.getItem(FB_KEY) || '';
-      document.getElementById('cfgDlg').showModal();
+
+    window.toggleDone = function(id) {
+      const i = ideas.find(x => x.id === id);
+      if (!i) return;
+      i.done = !i.done;
+      saveIdeas();
+      render();
     };
-    document.getElementById('cfgClose').onclick = ()=>document.getElementById('cfgDlg').close();
-    document.getElementById('cfgForm').onsubmit = async (e)=>{
+
+    window.toggleUrgent = function(id) {
+      const i = ideas.find(x => x.id === id);
+      if (!i) return;
+      i.urgent = !i.urgent;
+      saveIdeas();
+      render();
+    };
+
+    window.deleteIdea = function(id) {
+      if (!confirm('Удалить идею?')) return;
+      ideas = ideas.filter(x => x.id !== id);
+      saveIdeas();
+      render();
+    };
+
+    form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const u = document.getElementById('fbUrl').value.trim();
-      if(u) localStorage.setItem(FB_KEY, u); else localStorage.removeItem(FB_KEY);
-      document.getElementById('cfgDlg').close();
-      await pullFirebase();
-      save();
-    };
-    document.getElementById('btnExport').onclick = ()=>{
-      const blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'byt-backup.json';
-      a.click();
-    };
-    document.getElementById('fileImport').onchange = async (e)=>{
-      const file = e.target.files?.[0];
-      if(!file) return;
-      try {
-        const data = JSON.parse(await file.text());
-        db = {...def, ...data};
-        save(); render();
-        document.getElementById('cfgDlg').close();
-      } catch { alert('Неверный JSON'); }
-    };
-    if('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
-    pullFirebase();
+      const editId = document.getElementById('editId').value;
+      const existing = ideas.find(x => x.id === editId);
 
-    render(); };
-    window.delItem = (t,id)=>{ db[t]=db[t].filter(x=>x.id!==id); save(); 
-    const FB_KEY = 'byt_fb_url_v1';
-    const hdr = document.querySelector('header');
-    const syncBtn = document.createElement('button');
-    syncBtn.className = 'hub-btn';
-    syncBtn.textContent = 'Синк / JSON';
-    syncBtn.style.cursor = 'pointer';
-    hdr.appendChild(syncBtn);
-
-    async function pullFirebase(){
-      const url = localStorage.getItem(FB_KEY);
-      if(!url) return;
-      try {
-        const r = await fetch(url);
-        if(!r.ok) return;
-        const remote = await r.json();
-        if(remote && typeof remote === 'object'){
-          db = {...def, ...remote};
-          localStorage.setItem(KEY, JSON.stringify(db));
-          render();
-        }
-      } catch {}
-    }
-    const origSave = save;
-    save = function(){
-      origSave();
-      const url = localStorage.getItem(FB_KEY);
-      if(url){
-        fetch(url, {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(db)}).catch(()=>{});
-      }
-    };
-    syncBtn.onclick = ()=>{
-      document.getElementById('fbUrl').value = localStorage.getItem(FB_KEY) || '';
-      document.getElementById('cfgDlg').showModal();
-    };
-    document.getElementById('cfgClose').onclick = ()=>document.getElementById('cfgDlg').close();
-    document.getElementById('cfgForm').onsubmit = async (e)=>{
-      e.preventDefault();
-      const u = document.getElementById('fbUrl').value.trim();
-      if(u) localStorage.setItem(FB_KEY, u); else localStorage.removeItem(FB_KEY);
-      document.getElementById('cfgDlg').close();
-      await pullFirebase();
-      save();
-    };
-    document.getElementById('btnExport').onclick = ()=>{
-      const blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'byt-backup.json';
-      a.click();
-    };
-    document.getElementById('fileImport').onchange = async (e)=>{
-      const file = e.target.files?.[0];
-      if(!file) return;
-      try {
-        const data = JSON.parse(await file.text());
-        db = {...def, ...data};
-        save(); render();
-        document.getElementById('cfgDlg').close();
-      } catch { alert('Неверный JSON'); }
-    };
-    if('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
-    pullFirebase();
-
-    render(); };
-    window.editItem = (t,id)=>{
-      const it = db[t].find(x=>x.id===id); if(!it)return;
-      document.getElementById('dlgTitle').textContent='Редактировать';
-      document.getElementById('editId').value=it.id;
-      document.getElementById('fTitle').value=it.title;
-      document.getElementById('fNote').value=it.note||'';
-      document.getElementById('fUrgent').checked=!!it.urgent;
-      document.getElementById('catWrap').style.display = t==='ideas'?'flex':'none';
-      if(t==='ideas') document.getElementById('fCat').value=it.cat||'Другое';
-      document.getElementById('dlg').showModal();
-    };
-
-    document.getElementById('fab').onclick = ()=>{
-      document.getElementById('dlgTitle').textContent='Новая запись';
-      document.getElementById('editId').value='';
-      document.getElementById('dlgForm').reset();
-      document.getElementById('catWrap').style.display = tab==='ideas'?'flex':'none';
-      document.getElementById('dlg').showModal();
-    };
-    document.getElementById('dlgCancel').onclick = ()=>document.getElementById('dlg').close();
-    document.getElementById('dlgForm').onsubmit = (e)=>{
-      e.preventDefault();
-      const id = document.getElementById('editId').value;
       const payload = {
-        id: id || crypto.randomUUID(),
-        title: document.getElementById('fTitle').value.trim(),
-        note: document.getElementById('fNote').value.trim(),
-        urgent: document.getElementById('fUrgent').checked,
-        done: id ? (db[tab].find(x=>x.id===id)?.done||false) : false,
-        cat: tab==='ideas' ? document.getElementById('fCat').value : undefined
+        id: editId || crypto.randomUUID(),
+        title: document.getElementById('titleInput').value.trim(),
+        category: document.getElementById('categorySelect').value,
+        note: document.getElementById('noteInput').value.trim(),
+        urgent: document.getElementById('ideaUrgentInput').checked,
+        done: existing ? !!existing.done : false,
+        createdAt: existing ? existing.createdAt : Date.now()
       };
-      db[tab] = id ? db[tab].map(x=>x.id===id?payload:x) : [payload,...db[tab]];
-      save(); document.getElementById('dlg').close(); 
-    const FB_KEY = 'byt_fb_url_v1';
-    const hdr = document.querySelector('header');
-    const syncBtn = document.createElement('button');
-    syncBtn.className = 'hub-btn';
-    syncBtn.textContent = 'Синк / JSON';
-    syncBtn.style.cursor = 'pointer';
-    hdr.appendChild(syncBtn);
 
-    async function pullFirebase(){
-      const url = localStorage.getItem(FB_KEY);
-      if(!url) return;
-      try {
-        const r = await fetch(url);
-        if(!r.ok) return;
-        const remote = await r.json();
-        if(remote && typeof remote === 'object'){
-          db = {...def, ...remote};
-          localStorage.setItem(KEY, JSON.stringify(db));
-          render();
-        }
-      } catch {}
-    }
-    const origSave = save;
-    save = function(){
-      origSave();
-      const url = localStorage.getItem(FB_KEY);
-      if(url){
-        fetch(url, {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(db)}).catch(()=>{});
+      if (editId) {
+        ideas = ideas.map(x => x.id === editId ? payload : x);
+      } else {
+        ideas.unshift(payload);
       }
-    };
-    syncBtn.onclick = ()=>{
-      document.getElementById('fbUrl').value = localStorage.getItem(FB_KEY) || '';
-      document.getElementById('cfgDlg').showModal();
-    };
-    document.getElementById('cfgClose').onclick = ()=>document.getElementById('cfgDlg').close();
-    document.getElementById('cfgForm').onsubmit = async (e)=>{
-      e.preventDefault();
-      const u = document.getElementById('fbUrl').value.trim();
-      if(u) localStorage.setItem(FB_KEY, u); else localStorage.removeItem(FB_KEY);
-      document.getElementById('cfgDlg').close();
-      await pullFirebase();
-      save();
-    };
-    document.getElementById('btnExport').onclick = ()=>{
-      const blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'byt-backup.json';
-      a.click();
-    };
-    document.getElementById('fileImport').onchange = async (e)=>{
-      const file = e.target.files?.[0];
-      if(!file) return;
-      try {
-        const data = JSON.parse(await file.text());
-        db = {...def, ...data};
-        save(); render();
-        document.getElementById('cfgDlg').close();
-      } catch { alert('Неверный JSON'); }
-    };
-    if('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
-    pullFirebase();
 
-    render();
-    };
-
-    document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=()=>{
-      document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
-      b.classList.add('active');
-      tab=b.dataset.tab; search=''; onlyUrgent=false; 
-    const FB_KEY = 'byt_fb_url_v1';
-    const hdr = document.querySelector('header');
-    const syncBtn = document.createElement('button');
-    syncBtn.className = 'hub-btn';
-    syncBtn.textContent = 'Синк / JSON';
-    syncBtn.style.cursor = 'pointer';
-    hdr.appendChild(syncBtn);
-
-    async function pullFirebase(){
-      const url = localStorage.getItem(FB_KEY);
-      if(!url) return;
-      try {
-        const r = await fetch(url);
-        if(!r.ok) return;
-        const remote = await r.json();
-        if(remote && typeof remote === 'object'){
-          db = {...def, ...remote};
-          localStorage.setItem(KEY, JSON.stringify(db));
-          render();
-        }
-      } catch {}
-    }
-    const origSave = save;
-    save = function(){
-      origSave();
-      const url = localStorage.getItem(FB_KEY);
-      if(url){
-        fetch(url, {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(db)}).catch(()=>{});
-      }
-    };
-    syncBtn.onclick = ()=>{
-      document.getElementById('fbUrl').value = localStorage.getItem(FB_KEY) || '';
-      document.getElementById('cfgDlg').showModal();
-    };
-    document.getElementById('cfgClose').onclick = ()=>document.getElementById('cfgDlg').close();
-    document.getElementById('cfgForm').onsubmit = async (e)=>{
-      e.preventDefault();
-      const u = document.getElementById('fbUrl').value.trim();
-      if(u) localStorage.setItem(FB_KEY, u); else localStorage.removeItem(FB_KEY);
-      document.getElementById('cfgDlg').close();
-      await pullFirebase();
-      save();
-    };
-    document.getElementById('btnExport').onclick = ()=>{
-      const blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'byt-backup.json';
-      a.click();
-    };
-    document.getElementById('fileImport').onchange = async (e)=>{
-      const file = e.target.files?.[0];
-      if(!file) return;
-      try {
-        const data = JSON.parse(await file.text());
-        db = {...def, ...data};
-        save(); render();
-        document.getElementById('cfgDlg').close();
-      } catch { alert('Неверный JSON'); }
-    };
-    if('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
-    pullFirebase();
-
-    render();
+      saveIdeas();
+      dialog.close();
+      render();
     });
-    
-    const FB_KEY = 'byt_fb_url_v1';
-    const hdr = document.querySelector('header');
-    const syncBtn = document.createElement('button');
-    syncBtn.className = 'hub-btn';
-    syncBtn.textContent = 'Синк / JSON';
-    syncBtn.style.cursor = 'pointer';
-    hdr.appendChild(syncBtn);
 
-    async function pullFirebase(){
-      const url = localStorage.getItem(FB_KEY);
-      if(!url) return;
-      try {
-        const r = await fetch(url);
-        if(!r.ok) return;
-        const remote = await r.json();
-        if(remote && typeof remote === 'object'){
-          db = {...def, ...remote};
-          localStorage.setItem(KEY, JSON.stringify(db));
-          render();
-        }
-      } catch {}
-    }
-    const origSave = save;
-    save = function(){
-      origSave();
-      const url = localStorage.getItem(FB_KEY);
-      if(url){
-        fetch(url, {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(db)}).catch(()=>{});
-      }
-    };
-    syncBtn.onclick = ()=>{
-      document.getElementById('fbUrl').value = localStorage.getItem(FB_KEY) || '';
-      document.getElementById('cfgDlg').showModal();
-    };
-    document.getElementById('cfgClose').onclick = ()=>document.getElementById('cfgDlg').close();
-    document.getElementById('cfgForm').onsubmit = async (e)=>{
-      e.preventDefault();
-      const u = document.getElementById('fbUrl').value.trim();
-      if(u) localStorage.setItem(FB_KEY, u); else localStorage.removeItem(FB_KEY);
-      document.getElementById('cfgDlg').close();
-      await pullFirebase();
-      save();
-    };
-    document.getElementById('btnExport').onclick = ()=>{
-      const blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'byt-backup.json';
-      a.click();
-    };
-    document.getElementById('fileImport').onchange = async (e)=>{
-      const file = e.target.files?.[0];
-      if(!file) return;
-      try {
-        const data = JSON.parse(await file.text());
-        db = {...def, ...data};
-        save(); render();
-        document.getElementById('cfgDlg').close();
-      } catch { alert('Неверный JSON'); }
-    };
-    if('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
-    pullFirebase();
+    document.getElementById('addBtn').addEventListener('click', openAdd);
+    document.getElementById('cancelBtn').addEventListener('click', () => dialog.close());
+    document.getElementById('searchInput').addEventListener('input', render);
+    document.getElementById('categoryFilter').addEventListener('change', render);
+    document.getElementById('statusFilter').addEventListener('change', render);
 
     render();
   </script>
-
-  <dialog id="cfgDlg">
-    <form method="dialog" class="form" id="cfgForm">
-      <h3 style="margin:0;">Синхронизация и бэкап</h3>
-      <label>Firebase RTDB / Firestore URL (опционально)
-        <input class="ctrl" id="fbUrl" placeholder="https://your-project.firebaseio.com/byt.json" />
-      </label>
-      <div class="row">
-        <button class="btn" type="button" id="btnExport">Экспорт JSON</button>
-        <label class="btn" style="margin:0;cursor:pointer;">Импорт JSON <input type="file" id="fileImport" accept="application/json" style="display:none;" /></label>
-      </div>
-      <div class="row" style="justify-content:flex-end;">
-        <button class="btn" type="button" id="cfgClose">Закрыть</button>
-        <button class="btn primary" type="submit">Сохранить и синк</button>
-      </div>
-    </form>
-  </dialog>
-
 </body>
 </html>
