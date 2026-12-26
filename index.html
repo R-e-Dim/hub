@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#121214" />
-  <title>Бытовуха — идеи</title>
+  <title>Хаб приложений</title>
   <style>
     :root {
       --bg: #121214;
@@ -15,10 +15,7 @@
       --muted: #a1a1ad;
       --accent: #ff8c1a;
       --accent-soft: rgba(255, 140, 26, 0.14);
-      --danger: #ff4d4f;
-      --danger-bg: rgba(255, 77, 79, 0.16);
-      --ok: #2ecc71;
-      --radius: 16px;
+      --radius: 18px;
     }
 
     * { box-sizing: border-box; }
@@ -27,414 +24,163 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 92px;
+      padding: 20px 16px 40px;
+    }
+
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
     }
 
     header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(18, 18, 20, 0.94);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 16px 12px;
+      margin-bottom: 20px;
     }
 
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
+    h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
     }
 
-    h1 { margin: 0; font-size: 20px; }
-    .home-link {
-      font-size: 12px;
+    .subtitle {
+      margin: 0;
       color: var(--muted);
-      text-decoration: none;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      padding: 6px 10px;
-      border-radius: 999px;
+      font-size: 14px;
     }
 
-    .search-wrap { padding: 12px 16px 0; }
-    .filters {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      padding: 10px 16px 4px;
-    }
-
-    input, select, textarea, button { font: inherit; }
-    .control {
-      width: 100%;
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      outline: none;
-    }
-    .control:focus { border-color: var(--accent); }
-
-    .list {
-      padding: 12px 16px;
+    .grid {
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    .idea-card {
+    .app-card {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: inherit;
       background: var(--surface);
       border: 1px solid var(--border);
       border-left: 4px solid var(--accent);
       border-radius: var(--radius);
       padding: 14px;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
     }
 
-    .idea-card.urgent {
-      border-color: rgba(255, 77, 79, 0.75);
-      border-left: 5px solid var(--danger);
-      background: linear-gradient(90deg, var(--danger-bg), var(--surface) 45%);
+    .app-card:hover {
+      background: var(--surface-2);
+      border-color: var(--accent);
     }
 
-    .idea-card.done {
-      opacity: 0.6;
-    }
-    .idea-card.done .idea-title {
-      text-decoration: line-through;
+    .app-card:active {
+      transform: scale(0.99);
     }
 
-    .card-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .idea-title {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 700;
-    }
-
-    .badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .tag {
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 999px;
+    .app-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      object-fit: cover;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      color: var(--text);
-    }
-
-    .urgent-badge {
-      background: var(--danger);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    .note {
-      margin-top: 8px;
-      font-size: 13px;
-      color: #d6d6de;
-      white-space: pre-wrap;
-    }
-
-    .actions {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .btn {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 6px 10px;
-      border-radius: 10px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .btn.primary { background: var(--accent); border-color: var(--accent); color: #121214; font-weight: 700; }
-    .btn.danger { border-color: rgba(255, 77, 79, 0.5); color: #ff8587; }
-
-    .fab {
-      position: fixed;
-      right: 20px;
-      bottom: 22px;
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      border: none;
-      background: var(--accent);
-      color: #121214;
-      font-size: 32px;
-      line-height: 1;
-      font-weight: 700;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-      cursor: pointer;
-      z-index: 30;
-    }
-
-    dialog {
-      width: min(520px, calc(100% - 24px));
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      background: var(--surface);
-      color: var(--text);
-      padding: 18px;
-    }
-    dialog::backdrop { background: rgba(0, 0, 0, 0.72); }
-    .form-grid { display: flex; flex-direction: column; gap: 12px; }
-    label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
-    .check-row {
-      flex-direction: row;
       align-items: center;
-      gap: 8px;
-      color: var(--text);
-      cursor: pointer;
+      justify-content: center;
+      font-size: 26px;
     }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; }
-    .empty { text-align: center; color: var(--muted); padding: 48px 16px; }
+
+    .app-card h2 {
+      margin: 0 0 4px;
+      font-size: 18px;
+    }
+
+    .app-card p {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .app-path {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="topbar">
-      <h1>Бытовуха — Идеи</h1>
-      <a class="home-link" href="../">← Хаб</a>
-    </div>
-  </header>
+  <div class="wrap">
+    <header>
+      <h1>Мой хаб</h1>
+      <p class="subtitle">Все приложения в одном месте</p>
+    </header>
 
-  <div class="search-wrap">
-    <input class="control" id="searchInput" type="search" placeholder="Поиск по идеям..." />
+    <main class="grid">
+      <a class="app-card" href="./bytbot/">
+        <img class="app-icon" src="./bytbot/icon-192.png" alt="Питомцы"
+             onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'app-icon',textContent:'🐾'}))">
+        <div>
+          <h2>Питомцы</h2>
+          <p>Вес в граммах, напоминания, фото и уход</p>
+          <span class="app-path">/bytbot/</span>
+        </div>
+      </a>
+
+      <a class="app-card" href="./byt/">
+        <img class="app-icon" src="./byt/icon-192.png" alt="Бытовуха"
+             onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'app-icon',textContent:'🏠'}))">
+        <div>
+          <h2>Бытовуха</h2>
+          <p>Дела, покупки, идеи (со срочными) и DIY</p>
+          <span class="app-path">/byt/</span>
+        </div>
+      </a>
+
+      <a class="app-card" href="./meds/">
+        <img class="app-icon" src="./meds/icon-192.png" alt="Аптечка"
+             onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'app-icon',textContent:'💊'}))">
+        <div>
+          <h2>Аптечка</h2>
+          <p>Учёт лекарств, сроки годности, покупки и животные</p>
+          <span class="app-path">/meds/</span>
+        </div>
+      </a>
+
+      <a class="app-card" href="./boardgames/">
+        <img class="app-icon" src="./boardgames/icon-192.png" alt="Настольные игры"
+             onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'app-icon',textContent:'🎲'}))">
+        <div>
+          <h2>Настольные игры</h2>
+          <p>Играли, дома, хотим купить, оценки и отзывы</p>
+          <span class="app-path">/boardgames/</span>
+        </div>
+      </a>
+
+      <a class="app-card" href="./monster/">
+        <img class="app-icon" src="./monster/icon-192.png" alt="Напитки"
+             onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'app-icon',textContent:'🥤'}))">
+        <div>
+          <h2>Напитки</h2>
+          <p>Оценка Monster Energy, Arizona и других напитков</p>
+          <span class="app-path">/monster/</span>
+        </div>
+      </a>
+
+      <a class="app-card" href="./cult-of-the-lamb-/">
+        <img class="app-icon" src="./cult-of-the-lamb-/icon-192.png" alt="Cult of the Lamb"
+             onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'app-icon',textContent:'🐑'}))">
+        <div>
+          <h2>Cult of the Lamb</h2>
+          <p>Последователи, черты, жертвы и кладбище</p>
+          <span class="app-path">/cult-of-the-lamb-/</span>
+        </div>
+      </a>
+    </main>
   </div>
-
-  <div class="filters">
-    <select class="control" id="categoryFilter">
-      <option value="all">Все категории</option>
-      <option value="Съёмки: весна">Съёмки: весна</option>
-      <option value="Съёмки: лето">Съёмки: лето</option>
-      <option value="Съёмки: осень">Съёмки: осень</option>
-      <option value="Съёмки: зима">Съёмки: зима</option>
-      <option value="DIY">DIY</option>
-      <option value="Дом / быт">Дом / быт</option>
-      <option value="Другое">Другое</option>
-    </select>
-    <select class="control" id="statusFilter">
-      <option value="all">Все</option>
-      <option value="urgent">Только срочные</option>
-      <option value="active">Активные</option>
-      <option value="done">Выполненные</option>
-    </select>
-  </div>
-
-  <main class="list" id="list"></main>
-  <button class="fab" id="addBtn" type="button" title="Добавить идею">+</button>
-
-  <dialog id="ideaDialog">
-    <form method="dialog" class="form-grid" id="ideaForm">
-      <h2 id="dialogTitle" style="margin:0;font-size:18px;">Новая идея</h2>
-      <input type="hidden" id="editId" />
-
-      <label>
-        Название *
-        <input class="control" id="titleInput" required placeholder="Например, снять видео на прогулке" />
-      </label>
-
-      <label>
-        Категория
-        <select class="control" id="categorySelect">
-          <option value="Съёмки: весна">Съёмки: весна</option>
-          <option value="Съёмки: лето">Съёмки: лето</option>
-          <option value="Съёмки: осень">Съёмки: осень</option>
-          <option value="Съёмки: зима">Съёмки: зима</option>
-          <option value="DIY">DIY</option>
-          <option value="Дом / быт">Дом / быт</option>
-          <option value="Другое">Другое</option>
-        </select>
-      </label>
-
-      <label>
-        Заметка
-        <textarea class="control" id="noteInput" rows="3" placeholder="Детали, материалы, референсы..."></textarea>
-      </label>
-
-      <label class="check-row">
-        <input type="checkbox" id="ideaUrgentInput" />
-        <span>Срочная идея</span>
-      </label>
-
-      <div class="modal-actions">
-        <button class="btn" type="button" id="cancelBtn">Отмена</button>
-        <button class="btn primary" type="submit">Сохранить</button>
-      </div>
-    </form>
-  </dialog>
-
-  <script>
-    const STORAGE_KEY = 'byt_ideas_v1';
-    let ideas = loadIdeas();
-
-    const listEl = document.getElementById('list');
-    const dialog = document.getElementById('ideaDialog');
-    const form = document.getElementById('ideaForm');
-
-    function loadIdeas() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function saveIdeas() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(ideas));
-    }
-
-    function escapeHtml(str = '') {
-      return String(str)
-        .replaceAll('&', '&amp;')
-        .replaceAll('<', '&lt;')
-        .replaceAll('>', '&gt;')
-        .replaceAll('"', '&quot;');
-    }
-
-    function render() {
-      const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      const cat = document.getElementById('categoryFilter').value;
-      const st = document.getElementById('statusFilter').value;
-
-      const filtered = ideas
-        .filter(i => {
-          if (q && !`${i.title} ${i.note} ${i.category}`.toLowerCase().includes(q)) return false;
-          if (cat !== 'all' && i.category !== cat) return false;
-          if (st === 'urgent' && !i.urgent) return false;
-          if (st === 'active' && i.done) return false;
-          if (st === 'done' && !i.done) return false;
-          return true;
-        })
-        .sort((a, b) => {
-          if (!!a.done !== !!b.done) return Number(!!a.done) - Number(!!b.done);
-          if (!!a.urgent !== !!b.urgent) return Number(!!b.urgent) - Number(!!a.urgent);
-          return (b.createdAt || 0) - (a.createdAt || 0);
-        });
-
-      if (!filtered.length) {
-        listEl.innerHTML = `<div class="empty">Идей пока нет. Нажмите «+», чтобы добавить первую.</div>`;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map(i => `
-        <article class="idea-card ${i.urgent ? 'urgent' : ''} ${i.done ? 'done' : ''}">
-          <div class="card-head">
-            <h3 class="idea-title">${escapeHtml(i.title)}</h3>
-            ${i.urgent ? '<span class="urgent-badge">СРОЧНО</span>' : ''}
-          </div>
-          <div class="badges">
-            <span class="tag">${escapeHtml(i.category || 'Другое')}</span>
-          </div>
-          ${i.note ? `<div class="note">${escapeHtml(i.note)}</div>` : ''}
-          <div class="actions">
-            <button class="btn" onclick="toggleDone('${i.id}')">${i.done ? 'Вернуть' : 'Готово'}</button>
-            <button class="btn" onclick="toggleUrgent('${i.id}')">${i.urgent ? 'Снять срочность' : 'Срочно'}</button>
-            <button class="btn" onclick="openEdit('${i.id}')">Изменить</button>
-            <button class="btn danger" onclick="deleteIdea('${i.id}')">Удалить</button>
-          </div>
-        </article>
-      `).join('');
-    }
-
-    function openAdd() {
-      document.getElementById('dialogTitle').textContent = 'Новая идея';
-      document.getElementById('editId').value = '';
-      form.reset();
-      dialog.showModal();
-    }
-
-    window.openEdit = function(id) {
-      const i = ideas.find(x => x.id === id);
-      if (!i) return;
-      document.getElementById('dialogTitle').textContent = 'Редактировать идею';
-      document.getElementById('editId').value = i.id;
-      document.getElementById('titleInput').value = i.title || '';
-      document.getElementById('categorySelect').value = i.category || 'Другое';
-      document.getElementById('noteInput').value = i.note || '';
-      document.getElementById('ideaUrgentInput').checked = !!i.urgent;
-      dialog.showModal();
-    };
-
-    window.toggleDone = function(id) {
-      const i = ideas.find(x => x.id === id);
-      if (!i) return;
-      i.done = !i.done;
-      saveIdeas();
-      render();
-    };
-
-    window.toggleUrgent = function(id) {
-      const i = ideas.find(x => x.id === id);
-      if (!i) return;
-      i.urgent = !i.urgent;
-      saveIdeas();
-      render();
-    };
-
-    window.deleteIdea = function(id) {
-      if (!confirm('Удалить идею?')) return;
-      ideas = ideas.filter(x => x.id !== id);
-      saveIdeas();
-      render();
-    };
-
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const editId = document.getElementById('editId').value;
-      const existing = ideas.find(x => x.id === editId);
-
-      const payload = {
-        id: editId || crypto.randomUUID(),
-        title: document.getElementById('titleInput').value.trim(),
-        category: document.getElementById('categorySelect').value,
-        note: document.getElementById('noteInput').value.trim(),
-        urgent: document.getElementById('ideaUrgentInput').checked,
-        done: existing ? !!existing.done : false,
-        createdAt: existing ? existing.createdAt : Date.now()
-      };
-
-      if (editId) {
-        ideas = ideas.map(x => x.id === editId ? payload : x);
-      } else {
-        ideas.unshift(payload);
-      }
-
-      saveIdeas();
-      dialog.close();
-      render();
-    });
-
-    document.getElementById('addBtn').addEventListener('click', openAdd);
-    document.getElementById('cancelBtn').addEventListener('click', () => dialog.close());
-    document.getElementById('searchInput').addEventListener('input', render);
-    document.getElementById('categoryFilter').addEventListener('change', render);
-    document.getElementById('statusFilter').addEventListener('change', render);
-
-    render();
-  </script>
 </body>
 </html>
