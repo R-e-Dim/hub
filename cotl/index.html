@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Культ Ягненка — Учет последователей</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <meta name="theme-color" id="meta-theme-color" content="#181212">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Культ Ягненка">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, collection, addDoc, updateDoc, doc,
+      query, orderBy, serverTimestamp, deleteDoc, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyABZ3unxN6m72agBAbfKGlLsjbTFNe3hAg",
+      authDomain: "bytovyha-18d1c.firebaseapp.com",
+      projectId: "bytovyha-18d1c",
+      storageBucket: "bytovyha-18d1c.firebasestorage.app",
+      messagingSenderId: "573240631584",
+      appId: "1:573240631584:web:21b9b19d42891db335f745"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const SHARED_EMAIL = "asedelnikova853@gmail.com";
+    const SHARED_PASSWORD = "1234567";
+    const COLLECTION_NAME = "cotl_followers";
+
+    const ICON_DELETE = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
+
+    const POSITIVE_TRAITS = [
+      { name: "Тактильность", desc: "Последователь разрешает себя гладить." },
+      { name: "Полиамория", desc: "Последователь не ревнует ягнёнка к другим супругам" },
+      { name: "Врождённая покорность", desc: "+10 ед. веры сразу после вербовки" },
+      { name: "Доверчивость", desc: "Повышает уровень на 15% быстрее" },
+      { name: "Твёрдая вера", desc: "Генерирует преданность на 15% быстрее" },
+      { name: "Крепкое телосложение", desc: "Выздоравливает на 15% быстрее в постели" },
+      { name: "Материализм", desc: "Даёт веру при строительстве спальных мест" },
+      { name: "Непоколебимость", desc: "Игнорирует проповеди инакомыслящих" },
+      { name: "Аскетизм", desc: "Скорость работы +15%, греховность -10%" },
+      { name: "Копрофилия", desc: "+10 ед. веры, когда заболевает" },
+      { name: "Бессмертный", desc: "Никогда не стареет" },
+      { name: "Трудолюбие", desc: "Скорость работы повышена на 15%" },
+      { name: "Вера в жертвоприношение", desc: "+20 ед. веры при жертвоприношении сородича" },
+      { name: "Уважение к старикам", desc: "+10 ед. веры при достижении старости" },
+      { name: "Вера в загробную жизнь", desc: "Потеря веры при смерти -5 вместо -20" },
+      { name: "Ненависть к старикам", desc: "+10 веры за убийство/жертву старейшины" },
+      { name: "Вера в прощение", desc: "+10 веры каждое утро при пустой тюрьме" },
+      { name: "Восхищение архитектурой", desc: "+5 веры при возведении постройки" },
+      { name: "Вера в ложных идолов", desc: "+вера за декоративные здания" },
+      { name: "Особенность преданного", desc: "Больше веры во время проповедей" },
+      { name: "Особенность каннибала", desc: "+5 веры при употреблении блюда из мяса" },
+      { name: "Поощряемые вещества", desc: "+20 веры при ритуале промывания мозгов" },
+      { name: "Вегетарианство", desc: "Не теряет веру от травяного салата" },
+      { name: "Трезвость разума", desc: "Работа и преданность +10%" }
+    ];
+
+    const NEGATIVE_TRAITS = [
+      { name: "Лень", desc: "Скорость работы и преданность -10%" },
+      { name: "неверие", desc: "Генерирует преданность на 15% медленнее" },
+      { name: "Цинизм", desc: "Повышает уровень на 15% медленнее" },
+      { name: "Врождённый скептицизм", desc: "-10 ед. веры сразу после вербовки" },
+      { name: "Болезненность", desc: "Выздоравливает на 15% медленнее" },
+      { name: "Гермофобия", desc: "-10 ед. веры, когда заболевает" },
+      { name: "Страх смерти", desc: "-5 ед. веры при смерти другого последователя" },
+      { name: "Бесцельность жертв", desc: "-5 ед. веры при жертвоприношении" },
+      { name: "Презрение к закону", desc: "Сбегает из тюрьмы и освобождает других" },
+      { name: "Хулиганство", desc: "Устраивает неприятности в поселении" },
+      { name: "Сова", desc: "Спит днём, работает по ночам" },
+      { name: "Храп", desc: "Мешает спать соседям рядом" },
+      { name: "Прожорливость", desc: "Быстрее голодает и чаще ест" },
+      { name: "Инакомыслие", desc: "Сеет сомнения среди жителей" }
+    ];
+
+    const DEATH_REASONS = [
+      "Старость",
+      "Жертвоприношение",
+      "Вознесение",
+      "Голод",
+      "Болезнь",
+      "Инакомыслие / Казнь",
+      "Убийство в драке",
+      "Поедание",
+      "Экспедиция / Миссия",
+      "Свой вариант"
+    ];
+
+    let deferredInstallPrompt = null;
+    let allFollowers = [];
+    let unsubFollowers = null;
+
+    let draftPos = new Set();
+    let draftNeg = new Set();
+    let draftPhotoData = "";
+    let draftTraitSearch = "";
+
+    let listFilter = "all";
+    let listSearch = "";
+
+    function applySavedTheme() {
+      const saved = localStorage.getItem('cotl-theme');
+      const isLight = saved === 'light';
+      document.body.classList.toggle('light', isLight);
+      const meta = document.getElementById('meta-theme-color');
+      if (meta) meta.setAttribute('content', isLight ? '#fbf6f4' : '#181212');
+    }
+    applySavedTheme();
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function getLocalToday() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatDisplayDate(iso) {
+      if (!iso) return '';
+      const parts = iso.split('-');
+      if (parts.length !== 3) return iso;
+      return `${parts[2]}.${parts[1]}.${parts[0]}`;
+    }
+
+    function showToast(message, variant = 'info') {
+      const stack = document.getElementById('toast-container');
+      if (!stack) return;
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${variant}`;
+      toast.innerHTML = `<span class="toast-msg">${escapeHtml(message)}</span><button class="toast-close" type="button" aria-label="Закрыть">${ICON_DELETE}</button>`;
+      const remove = () => {
+        toast.classList.add('toast-out');
+        setTimeout(() => toast.remove(), 160);
+      };
+      toast.querySelector('.toast-close').addEventListener('click', remove);
+      stack.appendChild(toast);
+      setTimeout(remove, 3200);
+    }
+
+    function showConfirm(title, message, confirmLabel = 'Удалить') {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('app-modal');
+        modal.innerHTML = `
+          <div class="modal-panel">
+            <h3 class="modal-title">${escapeHtml(title)}</h3>
+            <p class="modal-text">${escapeHtml(message)}</p>
+            <div class="modal-actions">
+              <button type="button" class="btn btn-secondary" data-action="cancel">Отмена</button>
+              <button type="button" class="btn btn-danger" data-action="confirm">${escapeHtml(confirmLabel)}</button>
+            </div>
+          </div>
+        `;
+        const close = (val) => {
+          modal.style.display = 'none';
+          modal.innerHTML = '';
+          document.removeEventListener('keydown', onKey);
+          resolve(val);
+        };
+        const onKey = (e) => { if (e.key === 'Escape') close(false); };
+        document.addEventListener('keydown', onKey);
+        modal.onclick = (e) => { if (e.target === modal) close(false); };
+        modal.querySelector('[data-action="cancel"]').onclick = () => close(false);
+        modal.querySelector('[data-action="confirm"]').onclick = () => close(true);
+        modal.style.display = 'flex';
+      });
+    }
+
+    function readCompressedPhoto(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return reject(new Error('Выберите фото'));
+        if (!file.type || !file.type.startsWith('image/')) {
+          return reject(new Error('Нужен файл изображения'));
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxSide = 720;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxSide || h > maxSide) {
+              const ratio = Math.min(maxSide / w, maxSide / h);
+              w = Math.round(w * ratio);
+              h = Math.round(h * ratio);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+            if (dataUrl.length > 780000) {
+              reject(new Error('Фото слишком большое даже после сжатия'));
+              return;
+            }
+            resolve(dataUrl);
+          };
+          img.onerror = () => reject(new Error('Не удалось прочитать изображение'));
+          img.src = reader.result;
+        };
+        reader.onerror = () => reject(new Error('Ошибка чтения файла'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function isStandalone() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function isIosSafari() {
+      const ua = navigator.userAgent;
+      return /iPhone|iPad|iPod/i.test(ua) && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS/i.test(ua);
+    }
+
+    function updateInstallButtons() {
+      const show = !isStandalone() && (Boolean(deferredInstallPrompt) || isIosSafari());
+      document.querySelectorAll('.install-trigger').forEach((el) => {
+        el.classList.toggle('hidden', !show);
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updateInstallButtons();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      updateInstallButtons();
+    });
+
+    window.installPWA = async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          deferredInstallPrompt = null;
+          updateInstallButtons();
+        }
+        return;
+      }
+      if (isIosSafari()) {
+        const modal = document.getElementById('ios-install-modal');
+        if (modal) modal.style.display = 'flex';
+      }
+    };
+
+    window.closeIosInstallModal = () => {
+      const modal = document.getElementById('ios-install-modal');
+      if (modal) modal.style.display = 'none';
+    };
+
+    window.quickLogin = async () => {
+      const msg = document.getElementById('auth-msg');
+      msg.textContent = 'Вход в святилище...';
+      try {
+        await signInWithEmailAndPassword(auth, SHARED_EMAIL, SHARED_PASSWORD);
+        msg.textContent = '';
+      } catch (e) {
+        msg.textContent = 'Ошибка входа: ' + e.message;
+      }
+    };
+
+    window.signOutUser = async () => {
+      await signOut(auth);
+    };
+
+    window.toggleTheme = () => {
+      const isLight = document.body.classList.toggle('light');
+      localStorage.setItem('cotl-theme', isLight ? 'light' : 'dark');
+      const meta = document.getElementById('meta-theme-color');
+      if (meta) meta.setAttribute('content', isLight ? '#fbf6f4' : '#181212');
+    };
+
+    window.showTab = (tab) => {
+      document.querySelectorAll('.nav-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+      loadTab(tab);
+    };
+
+    function loadTab(tab) {
+      if (tab === 'new') renderNewTab();
+      else if (tab === 'alive') renderAliveTab();
+      else if (tab === 'graveyard') renderGraveyardTab();
+    }
+
+    function renderTraitsChips(posList, negList) {
+      const pHtml = (posList || []).map((t) => `<span class="trait-badge trait-pos">+ ${escapeHtml(t)}</span>`).join('');
+      const nHtml = (negList || []).map((t) => `<span class="trait-badge trait-neg">- ${escapeHtml(t)}</span>`).join('');
+      if (!pHtml && !nHtml) return '<span class="meta-mono">Без особенностей</span>';
+      return `<div class="traits-wrap">${pHtml}${nHtml}</div>`;
+    }
+
+    function avatarHtml(photoUrl, name, isDead = false) {
+      if (photoUrl) {
+        return `<img src="${photoUrl}" alt="${escapeHtml(name)}" class="avatar-img ${isDead ? 'is-dead' : ''}">`;
+      }
+      const letter = (name || '?').trim().charAt(0).toUpperCase();
+      return `<div class="avatar-placeholder ${isDead ? 'is-dead' : ''}">${escapeHtml(letter)}</div>`;
+    }
+
+    function filterTraitsList(list, queryText) {
+      const q = (queryText || '').trim().toLowerCase();
+      if (!q) return list;
+      return list.filter((t) =>
+        t.name.toLowerCase().includes(q) || (t.desc || '').toLowerCase().includes(q)
+      );
+    }
+
+    // --- 1. НОВЫЙ ЖИТЕЛЬ ---
+    function renderNewTab() {
+      const content = document.getElementById('content');
+      const filteredPos = filterTraitsList(POSITIVE_TRAITS, draftTraitSearch);
+      const filteredNeg = filterTraitsList(NEGATIVE_TRAITS, draftTraitSearch);
+
+      content.innerHTML = `
+        <div class="page-head">
+          <h2 class="page-title">Новый житель</h2>
+          <p class="page-sub">Обращение нового последователя в культ</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>Основные данные</h3></div>
+          <input id="new-name" placeholder="Имя последователя (например: Нариндер)">
+
+          <label class="file-picker">
+            <input id="new-photo" type="file" accept="image/*" onchange="onNewPhotoSelected(this)">
+            <span id="new-photo-label">${draftPhotoData ? 'Фото выбрано ✓' : 'Загрузить фото последователя'}</span>
+          </label>
+          ${draftPhotoData ? `<div class="preview-wrap"><img src="${draftPhotoData}" class="preview-img" alt="Предпросмотр"><button type="button" class="btn-compact btn-danger-ghost" onclick="clearNewPhoto()">Убрать фото</button></div>` : ''}
+
+          <textarea id="new-note" rows="2" placeholder="Примечание (облик, уровень, откуда пришел, роль)"></textarea>
+        </div>
+
+        <div class="card card-compact">
+          <div class="trait-search-wrap">
+            <input id="draft-trait-search" value="${escapeHtml(draftTraitSearch)}" placeholder="Поиск по достоинствам и недостаткам..." oninput="onDraftTraitSearch(this.value)">
+            ${draftTraitSearch ? `<button type="button" class="btn-compact btn-secondary-inline" onclick="clearDraftTraitSearch()">Сброс</button>` : ''}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Достоинства</h3>
+            <span class="meta-mono">выбрано: <span id="pos-count">${draftPos.size}</span> · найдено: ${filteredPos.length}</span>
+          </div>
+          <div class="trait-grid" id="pos-trait-grid">
+            ${filteredPos.length ? filteredPos.map((t) => {
+              const active = draftPos.has(t.name);
+              return `
+                <button type="button" class="trait-pick pos ${active ? 'is-selected' : ''}" data-kind="pos" data-name="${escapeHtml(t.name)}" onclick="toggleDraftTrait('pos', '${escapeHtml(t.name)}', this)">
+                  <span class="trait-pick-title">+ ${escapeHtml(t.name)}</span>
+                  <span class="trait-pick-desc">${escapeHtml(t.desc)}</span>
+                </button>
+              `;
+            }).join('') : '<p class="empty-note" style="grid-column:1/-1;">Подходящих достоинств не найдено</p>'}
+          </div>
+          <div class="custom-trait-row">
+            <input id="custom-pos-input" placeholder="Свое достоинство...">
+            <button type="button" class="btn-compact btn-secondary-inline" onclick="addCustomTrait('pos')">Добавить</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Недостатки</h3>
+            <span class="meta-mono">выбрано: <span id="neg-count">${draftNeg.size}</span> · найдено: ${filteredNeg.length}</span>
+          </div>
+          <div class="trait-grid" id="neg-trait-grid">
+            ${filteredNeg.length ? filteredNeg.map((t) => {
+              const active = draftNeg.has(t.name);
+              return `
+                <button type="button" class="trait-pick neg ${active ? 'is-selected' : ''}" data-kind="neg" data-name="${escapeHtml(t.name)}" onclick="toggleDraftTrait('neg', '${escapeHtml(t.name)}', this)">
+                  <span class="trait-pick-title">- ${escapeHtml(t.name)}</span>
+                  <span class="trait-pick-desc">${escapeHtml(t.desc)}</span>
+                </button>
+              `;
+            }).join('') : '<p class="empty-note" style="grid-column:1/-1;">Подходящих недостатков не найдено</p>'}
+          </div>
+          <div class="custom-trait-row">
+            <input id="custom-neg-input" placeholder="Свой недостаток...">
+            <button type="button" class="btn-compact btn-secondary-inline" onclick="addCustomTrait('neg')">Добавить</button>
+          </div>
+        </div>
+
+        <button type="button" class="btn" onclick="createFollower(this)">Принять в культ</button>
+      `;
+    }
+
+    window.onDraftTraitSearch = (val) => {
+      draftTraitSearch = val;
+      renderNewTab();
+      const inp = document.getElementById('draft-trait-search');
+      if (inp) {
+        inp.focus();
+        inp.setSelectionRange(inp.value.length, inp.value.length);
+      }
+    };
+
+    window.clearDraftTraitSearch = () => {
+      draftTraitSearch = "";
+      renderNewTab();
+    };
+
+    window.toggleDraftTrait = (kind, name, btn) => {
+      const set = kind === 'pos' ? draftPos : draftNeg;
+      if (set.has(name)) {
+        set.delete(name);
+        if (btn) btn.classList.remove('is-selected');
+      } else {
+        set.add(name);
+        if (btn) btn.classList.add('is-selected');
+      }
+      const cEl = document.getElementById(kind === 'pos' ? 'pos-count' : 'neg-count');
+      if (cEl) cEl.textContent = String(set.size);
+    };
+
+    window.addCustomTrait = (kind) => {
+      const inp = document.getElementById(kind === 'pos' ? 'custom-pos-input' : 'custom-neg-input');
+      if (!inp) return;
+      const val = inp.value.trim();
+      if (!val) return showToast('Введите название особенности', 'error');
+      const list = kind === 'pos' ? POSITIVE_TRAITS : NEGATIVE_TRAITS;
+      if (!list.some((item) => item.name.toLowerCase() === val.toLowerCase())) {
+        list.unshift({ name: val, desc: 'Пользовательская черта' });
+      }
+      (kind === 'pos' ? draftPos : draftNeg).add(val);
+      inp.value = '';
+      renderNewTab();
+      showToast('Черта добавлена', 'info');
+    };
+
+    window.onNewPhotoSelected = async (input) => {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      try {
+        draftPhotoData = await readCompressedPhoto(file);
+        renderNewTab();
+      } catch (e) {
+        showToast(e.message, 'error');
+      }
+    };
+
+    window.clearNewPhoto = () => {
+      draftPhotoData = "";
+      renderNewTab();
+    };
+
+    window.createFollower = async (btn) => {
+      const name = document.getElementById('new-name').value.trim();
+      const note = document.getElementById('new-note').value.trim();
+      if (!name) return showToast('Введите имя последователя', 'error');
+
+      if (btn) { btn.disabled = true; btn.textContent = 'Принимаем в культ...'; }
+      try {
+        await addDoc(collection(db, COLLECTION_NAME), {
+          name,
+          photo: draftPhotoData || '',
+          note,
+          positive_traits: Array.from(draftPos),
+          negative_traits: Array.from(draftNeg),
+          is_sacrifice: false,
+          sacrifice_reason: '',
+          is_starred: false,
+          is_elderly: false,
+          status: 'alive',
+          death_reason: '',
+          death_date: '',
+          joined_date: getLocalToday(),
+          created_at: serverTimestamp()
+        });
+        draftPos.clear();
+        draftNeg.clear();
+        draftPhotoData = '';
+        draftTraitSearch = '';
+        showToast(`${name} принят в культ`, 'info');
+        window.showTab('alive');
+      } catch (e) {
+        showToast('Ошибка: ' + e.message, 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Принять в культ'; }
+      }
+    };
+
+    // --- 2. СПИСОК ПОСЛЕДОВАТЕЛЕЙ (ЖИВЫЕ) ---
+    function renderAliveTab() {
+      const content = document.getElementById('content');
+      const alive = allFollowers.filter((f) => f.status !== 'dead');
+      const sacrificeCount = alive.filter((f) => f.is_sacrifice).length;
+      const starredCount = alive.filter((f) => f.is_starred).length;
+      const elderlyCount = alive.filter((f) => f.is_elderly).length;
+
+      const filtered = alive.filter((f) => {
+        if (listFilter === 'sacrifice' && !f.is_sacrifice) return false;
+        if (listFilter === 'starred' && !f.is_starred) return false;
+        if (listFilter === 'elderly' && !f.is_elderly) return false;
+        if (listSearch) {
+          const q = listSearch.toLowerCase();
+          const hay = [
+            f.name,
+            f.note,
+            f.sacrifice_reason,
+            f.is_elderly ? 'преклонный возраст старик старость' : '',
+            ...(f.positive_traits || []),
+            ...(f.negative_traits || [])
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      content.innerHTML = `
+        <div class="page-head">
+          <h2 class="page-title">Последователи</h2>
+          <p class="page-sub">Живых: ${alive.length} · ⭐ Ценных: ${starredCount} · 👴 Преклонный возраст: ${elderlyCount} · 🩸 Жертв: ${sacrificeCount}</p>
+        </div>
+
+        <div class="card card-compact">
+          <input id="alive-search" value="${escapeHtml(listSearch)}" placeholder="Поиск по имени, достоинствам, недостаткам..." oninput="onAliveSearch(this.value)">
+          <div class="filter-pills">
+            <button type="button" class="pill-btn ${listFilter === 'all' ? 'active' : ''}" onclick="setAliveFilter('all')">Все (${alive.length})</button>
+            <button type="button" class="pill-btn ${listFilter === 'starred' ? 'active' : ''}" onclick="setAliveFilter('starred')">⭐ Укреплять (${starredCount})</button>
+            <button type="button" class="pill-btn ${listFilter === 'elderly' ? 'active' : ''}" onclick="setAliveFilter('elderly')">👴 Преклонный возраст (${elderlyCount})</button>
+            <button type="button" class="pill-btn ${listFilter === 'sacrifice' ? 'active' : ''}" onclick="setAliveFilter('sacrifice')">🩸 Жертвы (${sacrificeCount})</button>
+          </div>
+        </div>
+
+        ${filtered.length ? filtered.map((f) => `
+          <div class="card follower-card ${f.is_starred ? 'is-starred' : ''} ${f.is_sacrifice ? 'is-sacrifice' : ''} ${f.is_elderly ? 'is-elderly' : ''}">
+            <div class="follower-top" onclick="openFollowerDetails('${escapeHtml(f.id)}')">
+              ${avatarHtml(f.photo, f.name, false)}
+              <div class="follower-info">
+                <div class="follower-name-row">
+                  <strong class="follower-name">${escapeHtml(f.name)}</strong>
+                  <div class="badges-inline">
+                    ${f.is_starred ? '<span class="star-tag">⭐ Укреплять</span>' : ''}
+                    ${f.is_elderly ? '<span class="elderly-tag">👴 Преклонный возраст</span>' : ''}
+                    ${f.is_sacrifice ? `<span class="sacrifice-tag">🩸 Жертва${f.sacrifice_reason ? `: ${escapeHtml(f.sacrifice_reason)}` : ''}</span>` : ''}
+                  </div>
+                </div>
+                ${f.note ? `<p class="follower-note">${escapeHtml(f.note)}</p>` : ''}
+                ${renderTraitsChips(f.positive_traits, f.negative_traits)}
+              </div>
+            </div>
+
+            <div class="follower-actions">
+              <button type="button" class="btn-compact ${f.is_starred ? 'btn-star-active' : 'btn-secondary-inline'}" onclick="toggleStar('${escapeHtml(f.id)}', ${!f.is_starred})" title="Хороший последователь — укреплять веру">
+                ${f.is_starred ? '⭐ В избранном' : '☆ Звезда'}
+              </button>
+              <button type="button" class="btn-compact ${f.is_elderly ? 'btn-elderly-active' : 'btn-secondary-inline'}" onclick="toggleElderly('${escapeHtml(f.id)}', ${!f.is_elderly})">
+                ${f.is_elderly ? '👴 Преклонный возраст' : '👴 Преклонный возраст'}
+              </button>
+              <button type="button" class="btn-compact ${f.is_sacrifice ? 'btn-sacrifice-active' : 'btn-secondary-inline'}" onclick="openSacrificeModal('${escapeHtml(f.id)}')">
+                ${f.is_sacrifice ? '🩸 Жертва' : '🩸 Жертва'}
+              </button>
+              <button type="button" class="btn-compact btn-secondary-inline" onclick="openEditFollower('${escapeHtml(f.id)}')">Изменить</button>
+              <button type="button" class="btn-compact btn-death" onclick="openDeathModal('${escapeHtml(f.id)}')">💀 Смерть</button>
+            </div>
+          </div>
+        `).join('') : `<div class="card"><p class="empty-note">${alive.length ? 'По фильтру или запросу никого не найдено.' : 'В культе пока нет живых последователей. Добавьте первого во вкладке «Новый житель».'}</p></div>`}
+      `;
+    }
+
+    window.onAliveSearch = (val) => {
+      listSearch = val;
+      renderAliveTab();
+      const inp = document.getElementById('alive-search');
+      if (inp) {
+        inp.focus();
+        inp.setSelectionRange(inp.value.length, inp.value.length);
+      }
+    };
+
+    window.setAliveFilter = (mode) => {
+      listFilter = mode;
+      renderAliveTab();
+    };
+
+    window.toggleStar = async (id, nextVal) => {
+      await updateDoc(doc(db, COLLECTION_NAME, id), { is_starred: nextVal });
+      showToast(nextVal ? 'Отмечен звездочкой — укрепляйте веру' : 'Звездочка снята', 'info');
+    };
+
+    window.toggleElderly = async (id, nextVal) => {
+      await updateDoc(doc(db, COLLECTION_NAME, id), { is_elderly: nextVal });
+      showToast(nextVal ? 'Отмечен как «Преклонный возраст»' : 'Метка «Преклонный возраст» снята', 'info');
+    };
+
+    window.openSacrificeModal = (id) => {
+      const f = allFollowers.find((item) => item.id === id);
+      if (!f) return;
+      const modal = document.getElementById('app-modal');
+      modal.innerHTML = `
+        <div class="modal-panel">
+          <h3 class="modal-title">🩸 Жертва: ${escapeHtml(f.name)}</h3>
+          <p class="modal-text">Укажите, зачем последователя приносят в жертву (ритуал, ресурсы, наказание, старость и т.д.).</p>
+
+          <label class="field-label">Зачем принесли / помечают в жертву
+            <textarea id="sacrifice-reason-inp" rows="2" placeholder="Например: на кровь/ресурсы, за непослушание, перед ритуалом...">${escapeHtml(f.sacrifice_reason || '')}</textarea>
+          </label>
+
+          <div class="modal-actions" style="margin-top:12px;">
+            <button type="button" class="btn btn-secondary" data-action="cancel">Отмена</button>
+            <button type="button" class="btn" data-action="save">Сохранить жертву</button>
+          </div>
+          ${f.is_sacrifice ? `<button type="button" class="btn btn-secondary" style="margin-top:8px;color:var(--red);" data-action="clear">Снять метку жертвы</button>` : ''}
+        </div>
+      `;
+
+      const close = () => {
+        modal.style.display = 'none';
+        modal.innerHTML = '';
+        document.removeEventListener('keydown', onKey);
+      };
+      const onKey = (e) => { if (e.key === 'Escape') close(); };
+      document.addEventListener('keydown', onKey);
+      modal.onclick = (e) => { if (e.target === modal) close(); };
+      modal.querySelector('[data-action="cancel"]').onclick = close;
+      modal.querySelector('[data-action="save"]').onclick = async () => {
+        const reason = modal.querySelector('#sacrifice-reason-inp').value.trim();
+        await updateDoc(doc(db, COLLECTION_NAME, id), {
+          is_sacrifice: true,
+          sacrifice_reason: reason
+        });
+        showToast(reason ? `Жертва отмечена: ${reason}` : 'Помечен для жертвоприношения', 'info');
+        close();
+      };
+      const clearBtn = modal.querySelector('[data-action="clear"]');
+      if (clearBtn) {
+        clearBtn.onclick = async () => {
+          await updateDoc(doc(db, COLLECTION_NAME, id), {
+            is_sacrifice: false,
+            sacrifice_reason: ''
+          });
+          showToast('Метка жертвы снята', 'info');
+          close();
+        };
+      }
+      modal.style.display = 'flex';
+      const inp = modal.querySelector('#sacrifice-reason-inp');
+      if (inp) inp.focus();
+    };
+
+    window.openFollowerDetails = (id) => {
+      const f = allFollowers.find((item) => item.id === id);
+      if (!f) return;
+      const modal = document.getElementById('app-modal');
+      modal.innerHTML = `
+        <div class="modal-panel">
+          <div class="detail-head">
+            ${avatarHtml(f.photo, f.name, f.status === 'dead')}
+            <div>
+              <h3 class="modal-title" style="margin:0;">${escapeHtml(f.name)}</h3>
+              <span class="meta-mono">${f.status === 'dead' ? `Умер: ${escapeHtml(formatDisplayDate(f.death_date))}` : `В культе с ${escapeHtml(formatDisplayDate(f.joined_date))}`}</span>
+            </div>
+          </div>
+
+          ${f.is_starred && f.status !== 'dead' ? '<div class="star-banner">⭐ Хороший последователь — стоит укреплять веру</div>' : ''}
+          ${f.is_elderly && f.status !== 'dead' ? '<div class="elderly-banner">👴 Преклонный возраст</div>' : ''}
+          ${f.is_sacrifice && f.status !== 'dead' ? `<div class="sacrifice-banner">🩸 Кандидат в жертву${f.sacrifice_reason ? ` — зачем: <strong>${escapeHtml(f.sacrifice_reason)}</strong>` : ''}</div>` : ''}
+          ${f.status === 'dead' ? `<div class="death-banner">💀 Причина смерти: <strong>${escapeHtml(f.death_reason || 'Не указана')}</strong></div>` : ''}
+          ${f.note ? `<p class="modal-text" style="margin-top:10px;">${escapeHtml(f.note)}</p>` : ''}
+
+          <div style="margin-top:12px;">
+            ${renderTraitsChips(f.positive_traits, f.negative_traits)}
+          </div>
+
+          <div class="modal-actions" style="margin-top:16px;">
+            <button type="button" class="btn btn-secondary" data-action="close">Закрыть</button>
+            <button type="button" class="btn" data-action="edit">Редактировать</button>
+          </div>
+        </div>
+      `;
+      const close = () => {
+        modal.style.display = 'none';
+        modal.innerHTML = '';
+        document.removeEventListener('keydown', onKey);
+      };
+      const onKey = (e) => { if (e.key === 'Escape') close(); };
+      document.addEventListener('keydown', onKey);
+      modal.onclick = (e) => { if (e.target === modal) close(); };
+      modal.querySelector('[data-action="close"]').onclick = close;
+      modal.querySelector('[data-action="edit"]').onclick = () => {
+        close();
+        window.openEditFollower(id);
+      };
+      modal.style.display = 'flex';
+    };
+
+    window.openEditFollower = (id) => {
+      const f = allFollowers.find((item) => item.id === id);
+      if (!f) return;
+      const modal = document.getElementById('app-modal');
+      const editPos = new Set(f.positive_traits || []);
+      const editNeg = new Set(f.negative_traits || []);
+      let editPhoto = f.photo || '';
+      let editStarred = Boolean(f.is_starred);
+      let editElderly = Boolean(f.is_elderly);
+      let editTraitQuery = '';
+
+      const renderModal = () => {
+        const qPos = filterTraitsList(POSITIVE_TRAITS, editTraitQuery);
+        const qNeg = filterTraitsList(NEGATIVE_TRAITS, editTraitQuery);
+
+        modal.innerHTML = `
+          <div class="modal-panel modal-panel-tall">
+            <h3 class="modal-title">Редактировать: ${escapeHtml(f.name)}</h3>
+            <label class="field-label">Имя
+              <input id="ed-name" value="${escapeHtml(f.name)}">
+            </label>
+            <label class="field-label">Примечание
+              <textarea id="ed-note" rows="2">${escapeHtml(f.note || '')}</textarea>
+            </label>
+
+            <div class="star-toggle-row">
+              <button type="button" class="btn-compact ${editStarred ? 'btn-star-active' : 'btn-secondary-inline'}" id="ed-star-btn">
+                ${editStarred ? '⭐ Хороший последователь (укреплять веру)' : '☆ Поставить звездочку'}
+              </button>
+              <button type="button" class="btn-compact ${editElderly ? 'btn-elderly-active' : 'btn-secondary-inline'}" id="ed-elderly-btn">
+                ${editElderly ? '👴 Преклонный возраст ✓' : '👴 Преклонный возраст'}
+              </button>
+            </div>
+
+            <label class="file-picker" style="margin-top:8px;">
+              <input id="ed-photo-inp" type="file" accept="image/*">
+              <span>${editPhoto ? 'Заменить фото' : 'Добавить фото'}</span>
+            </label>
+            ${editPhoto ? `<div class="preview-wrap"><img src="${editPhoto}" class="preview-img" alt="Фото"><button type="button" class="btn-compact btn-danger-ghost" id="ed-clear-photo">Удалить фото</button></div>` : ''}
+
+            <input id="ed-trait-search" value="${escapeHtml(editTraitQuery)}" placeholder="Поиск по особенностям..." style="margin-top:6px;">
+
+            <div class="time-section-label" style="margin-top:6px;">Достоинства</div>
+            <div class="mini-trait-pool">
+              ${qPos.map((t) => `
+                <button type="button" class="mini-chip pos ${editPos.has(t.name) ? 'is-selected' : ''}" data-kind="pos" data-name="${escapeHtml(t.name)}">+ ${escapeHtml(t.name)}</button>
+              `).join('')}
+            </div>
+
+            <div class="time-section-label" style="margin-top:10px;">Недостатки</div>
+            <div class="mini-trait-pool">
+              ${qNeg.map((t) => `
+                <button type="button" class="mini-chip neg ${editNeg.has(t.name) ? 'is-selected' : ''}" data-kind="neg" data-name="${escapeHtml(t.name)}">- ${escapeHtml(t.name)}</button>
+              `).join('')}
+            </div>
+
+            <div class="modal-actions" style="margin-top:14px;">
+              <button type="button" class="btn btn-secondary" id="ed-cancel">Отмена</button>
+              <button type="button" class="btn" id="ed-save">Сохранить</button>
+            </div>
+          </div>
+        `;
+
+        modal.querySelector('#ed-star-btn').onclick = () => {
+          editStarred = !editStarred;
+          renderModal();
+        };
+
+        modal.querySelector('#ed-elderly-btn').onclick = () => {
+          editElderly = !editElderly;
+          renderModal();
+        };
+
+        const tsInp = modal.querySelector('#ed-trait-search');
+        tsInp.oninput = () => {
+          editTraitQuery = tsInp.value;
+          renderModal();
+          const reInp = modal.querySelector('#ed-trait-search');
+          if (reInp) {
+            reInp.focus();
+            reInp.setSelectionRange(reInp.value.length, reInp.value.length);
+          }
+        };
+
+        modal.querySelectorAll('.mini-chip').forEach((chip) => {
+          chip.onclick = () => {
+            const set = chip.dataset.kind === 'pos' ? editPos : editNeg;
+            const name = chip.dataset.name;
+            if (set.has(name)) {
+              set.delete(name);
+              chip.classList.remove('is-selected');
+            } else {
+              set.add(name);
+              chip.classList.add('is-selected');
+            }
+          };
+        });
+
+        const photoInp = modal.querySelector('#ed-photo-inp');
+        if (photoInp) {
+          photoInp.onchange = async () => {
+            const file = photoInp.files && photoInp.files[0];
+            if (!file) return;
+            try {
+              editPhoto = await readCompressedPhoto(file);
+              renderModal();
+            } catch (e) {
+              showToast(e.message, 'error');
+            }
+          };
+        }
+
+        const clearBtn = modal.querySelector('#ed-clear-photo');
+        if (clearBtn) {
+          clearBtn.onclick = () => {
+            editPhoto = '';
+            renderModal();
+          };
+        }
+
+        modal.querySelector('#ed-cancel').onclick = close;
+        modal.querySelector('#ed-save').onclick = async () => {
+          const newName = modal.querySelector('#ed-name').value.trim();
+          const newNote = modal.querySelector('#ed-note').value.trim();
+          if (!newName) return showToast('Введите имя', 'error');
+          await updateDoc(doc(db, COLLECTION_NAME, id), {
+            name: newName,
+            note: newNote,
+            photo: editPhoto,
+            is_starred: editStarred,
+            is_elderly: editElderly,
+            positive_traits: Array.from(editPos),
+            negative_traits: Array.from(editNeg)
+          });
+          showToast('Данные обновлены', 'info');
+          close();
+        };
+      };
+
+      const close = () => {
+        modal.style.display = 'none';
+        modal.innerHTML = '';
+        document.removeEventListener('keydown', onKey);
+      };
+      const onKey = (e) => { if (e.key === 'Escape') close(); };
+      document.addEventListener('keydown', onKey);
+      modal.onclick = (e) => { if (e.target === modal) close(); };
+
+      renderModal();
+      modal.style.display = 'flex';
+    };
+
+    window.openDeathModal = (id) => {
+      const f = allFollowers.find((item) => item.id === id);
+      if (!f) return;
+      const modal = document.getElementById('app-modal');
+      modal.innerHTML = `
+        <div class="modal-panel">
+          <h3 class="modal-title">💀 Смерть последователя: ${escapeHtml(f.name)}</h3>
+          <p class="modal-text">Укажите причину смерти. Последователь будет перенесен на кладбище.</p>
+
+          <label class="field-label">Причина смерти
+            <select id="death-reason-sel">
+              ${DEATH_REASONS.map((r) => `<option value="${escapeHtml(r)}" ${f.is_sacrifice && r === 'Жертвоприношение' ? 'selected' : ''}>${escapeHtml(r)}</option>`).join('')}
+            </select>
+          </label>
+
+          <label class="field-label" id="death-custom-wrap" style="display:none;">Уточнение причины
+            <input id="death-custom-inp" placeholder="Опишите причину смерти...">
+          </label>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" data-action="cancel">Отмена</button>
+            <button type="button" class="btn btn-danger" data-action="confirm">На кладбище</button>
+          </div>
+        </div>
+      `;
+
+      const sel = modal.querySelector('#death-reason-sel');
+      const customWrap = modal.querySelector('#death-custom-wrap');
+      const customInp = modal.querySelector('#death-custom-inp');
+
+      const syncCustom = () => {
+        customWrap.style.display = sel.value === 'Свой вариант' ? 'block' : 'none';
+      };
+      sel.onchange = syncCustom;
+      syncCustom();
+
+      const close = () => {
+        modal.style.display = 'none';
+        modal.innerHTML = '';
+        document.removeEventListener('keydown', onKey);
+      };
+      const onKey = (e) => { if (e.key === 'Escape') close(); };
+      document.addEventListener('keydown', onKey);
+      modal.onclick = (e) => { if (e.target === modal) close(); };
+      modal.querySelector('[data-action="cancel"]').onclick = close;
+      modal.querySelector('[data-action="confirm"]').onclick = async () => {
+        let reason = sel.value;
+        if (reason === 'Свой вариант') {
+          reason = customInp.value.trim();
+          if (!reason) {
+            showToast('Укажите причину смерти', 'error');
+            customInp.focus();
+            return;
+          }
+        }
+        if (reason === 'Жертвоприношение' && f.sacrifice_reason) {
+          reason = `${reason} (${f.sacrifice_reason})`;
+        }
+        await updateDoc(doc(db, COLLECTION_NAME, id), {
+          status: 'dead',
+          death_reason: reason,
+          death_date: getLocalToday(),
+          is_sacrifice: false,
+          sacrifice_reason: ''
+        });
+        showToast(`${f.name} отправлен на кладбище`, 'info');
+        close();
+      };
+      modal.style.display = 'flex';
+    };
+
+    // --- 3. КЛАДБИЩЕ (МЕРТВЫЕ ПОСЛЕДОВАТЕЛИ) ---
+    function renderGraveyardTab() {
+      const content = document.getElementById('content');
+      const dead = allFollowers.filter((f) => f.status === 'dead');
+
+      content.innerHTML = `
+        <div class="page-head">
+          <h2 class="page-title">Кладбище</h2>
+          <p class="page-sub">Почившие последователи культа: ${dead.length}</p>
+        </div>
+
+        ${dead.length ? dead.map((f) => `
+          <div class="card follower-card is-dead-card">
+            <div class="follower-top" onclick="openFollowerDetails('${escapeHtml(f.id)}')">
+              ${avatarHtml(f.photo, f.name, true)}
+              <div class="follower-info">
+                <div class="follower-name-row">
+                  <strong class="follower-name">🪦 ${escapeHtml(f.name)}</strong>
+                  <span class="meta-mono">${escapeHtml(formatDisplayDate(f.death_date))}</span>
+                </div>
+                <div class="death-reason-pill">💀 ${escapeHtml(f.death_reason || 'Причина не указана')}</div>
+                ${f.note ? `<p class="follower-note">${escapeHtml(f.note)}</p>` : ''}
+                ${renderTraitsChips(f.positive_traits, f.negative_traits)}
+              </div>
+            </div>
+
+            <div class="follower-actions" style="grid-template-columns: 1fr auto;">
+              <button type="button" class="btn-compact btn-secondary-inline" onclick="resurrectFollower('${escapeHtml(f.id)}')">✨ Воскресить в культ</button>
+              <button type="button" class="icon-btn-del" onclick="deleteFollowerForever('${escapeHtml(f.id)}')" aria-label="Удалить">${ICON_DELETE}</button>
+            </div>
+          </div>
+        `).join('') : '<div class="card"><p class="empty-note">На кладбище пока пусто. Все последователи живы.</p></div>'}
+      `;
+    }
+
+    window.resurrectFollower = async (id) => {
+      const f = allFollowers.find((item) => item.id === id);
+      if (!f) return;
+      if (!await showConfirm('Ритуал воскрешения', `Вернуть ${f.name} в список живых последователей?`, 'Воскресить')) return;
+      await updateDoc(doc(db, COLLECTION_NAME, id), {
+        status: 'alive',
+        death_reason: '',
+        death_date: ''
+      });
+      showToast(`${f.name} воскрешен!`, 'info');
+    };
+
+    window.deleteFollowerForever = async (id) => {
+      if (!await showConfirm('Удалить запись', 'Запись о последователе будет удалена навсегда.')) return;
+      await deleteDoc(doc(db, COLLECTION_NAME, id));
+      showToast('Запись удалена', 'info');
+    };
+
+    function bindFollowers() {
+      if (unsubFollowers) unsubFollowers();
+      unsubFollowers = onSnapshot(query(collection(db, COLLECTION_NAME), orderBy('created_at', 'desc')), (snap) => {
+        allFollowers = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const curTab = document.querySelector('.nav-btn.active')?.dataset.tab || 'alive';
+        if (curTab === 'alive') renderAliveTab();
+        else if (curTab === 'graveyard') renderGraveyardTab();
+      });
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById('auth').classList.add('hidden');
+        document.getElementById('app').classList.remove('hidden');
+        bindFollowers();
+        window.showTab('alive');
+      } else {
+        if (unsubFollowers) { unsubFollowers(); unsubFollowers = null; }
+        document.getElementById('auth').classList.remove('hidden');
+        document.getElementById('app').classList.add('hidden');
+      }
+    });
+
+    updateInstallButtons();
+
+    if ('serviceWorker' in navigator) {
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (hadController && !refreshing) {
+          refreshing = true;
+          window.location.reload();
+        }
+      });
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+        .then((reg) => reg.update())
+        .catch(() => {});
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #130e0e;
+      --surface: #1b1414;
+      --surface-raised: #261c1c;
+      --border: rgba(244, 232, 224, 0.09);
+      --border-strong: rgba(244, 232, 224, 0.16);
+      --text: #f4ece6;
+      --text-secondary: #b5a69f;
+      --text-muted: #8b7b74;
+      --accent: #dc2626;
+      --accent-soft: rgba(220, 38, 38, 0.16);
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.16);
+      --elderly: #a78bfa;
+      --elderly-soft: rgba(167, 139, 250, 0.16);
+      --btn-bg: #dc2626;
+      --btn-text: #fdf8f6;
+      --positive: #34d399;
+      --positive-soft: rgba(52, 211, 153, 0.14);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+    }
+
+    .light {
+      --bg: #f6f1ee;
+      --surface: #fdfbfa;
+      --surface-raised: #efe6e2;
+      --border: rgba(34, 22, 20, 0.09);
+      --border-strong: rgba(34, 22, 20, 0.16);
+      --text: #221614;
+      --text-secondary: #5f4d49;
+      --text-muted: #7f6c67;
+      --accent: #b91c1c;
+      --accent-soft: rgba(185, 28, 28, 0.1);
+      --gold: #d97706;
+      --gold-soft: rgba(217, 119, 6, 0.14);
+      --elderly: #7c3aed;
+      --elderly-soft: rgba(124, 58, 237, 0.13);
+      --btn-bg: #b91c1c;
+      --btn-text: #fdfbfa;
+      --positive: #059669;
+      --positive-soft: rgba(5, 150, 105, 0.12);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.45;
+      min-height: 100vh;
+      padding-bottom: 84px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font-family: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      height: 56px;
+      padding: 0 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand svg { color: var(--accent); flex-shrink: 0; }
+    .brand h1 { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+
+    .icon-btn {
+      height: 32px;
+      padding: 0 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-raised);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .icon-btn:hover { color: var(--text); }
+    .icon-btn-accent { border-color: var(--border-strong); color: var(--accent); }
+
+    .content { max-width: 560px; margin: 0 auto; padding: 16px; }
+    .page-head { margin-bottom: 16px; }
+    .page-title { font-size: 28px; font-weight: 500; line-height: 1.15; letter-spacing: -0.02em; }
+    .page-sub { font-size: 14px; color: var(--text-secondary); margin-top: 4px; }
+
+    .card {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+    .card-compact { padding: 14px; }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .card-head h3 { font-size: 15px; font-weight: 500; color: var(--text); }
+
+    .meta-mono {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    input:not([type="checkbox"]), select, textarea {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-raised);
+      color: var(--text);
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    input:not([type="checkbox"]):focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+    .trait-search-wrap { display: flex; gap: 8px; align-items: center; }
+    .trait-search-wrap input { margin-bottom: 0; }
+    .trait-search-wrap .btn-compact { height: 42px; padding: 0 12px; flex-shrink: 0; }
+
+    .btn {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border: none;
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      width: 100%;
+      cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary { background: var(--surface-raised); color: var(--text); border: 1px solid var(--border-strong); margin-top: 8px; }
+    .btn-danger { background: var(--accent); color: #fff; }
+
+    .btn-compact {
+      height: 32px;
+      padding: 0 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .btn-secondary-inline { background: var(--surface-raised); color: var(--text); border-color: var(--border-strong); }
+    .btn-danger-ghost { background: transparent; color: var(--red); border-color: var(--border); }
+    .btn-star-active { background: var(--gold-soft); color: var(--gold); border-color: var(--gold); font-weight: 600; }
+    .btn-elderly-active { background: var(--elderly-soft); color: var(--elderly); border-color: var(--elderly); font-weight: 600; }
+    .btn-sacrifice-active { background: var(--accent-soft); color: var(--red); border-color: var(--accent); font-weight: 600; }
+    .btn-death { background: rgba(120, 113, 108, 0.18); color: var(--text); border-color: var(--border-strong); }
+
+    .icon-btn-del {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn-del:hover { color: var(--red); background: var(--surface-raised); }
+
+    .file-picker {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px dashed var(--border-strong);
+      background: var(--surface-raised);
+      color: var(--text-secondary);
+      font-size: 13px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .file-picker input[type="file"] { display: none; }
+
+    .preview-wrap { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .preview-img { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border-strong); }
+
+    .trait-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 2px;
+      margin-bottom: 10px;
+    }
+    .trait-pick {
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: var(--surface-raised);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .trait-pick-title { font-size: 12px; font-weight: 600; }
+    .trait-pick-desc { font-size: 11px; color: var(--text-muted); line-height: 1.3; }
+    .trait-pick.pos.is-selected { background: var(--positive-soft); border-color: var(--positive); }
+    .trait-pick.pos.is-selected .trait-pick-title { color: var(--positive); }
+    .trait-pick.neg.is-selected { background: var(--red-soft); border-color: var(--red); }
+    .trait-pick.neg.is-selected .trait-pick-title { color: var(--red); }
+
+    .custom-trait-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+    .custom-trait-row input { margin-bottom: 0; height: 34px; padding: 0 10px; font-size: 13px; }
+
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill-btn {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-raised);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .pill-btn.active { background: var(--accent-soft); color: var(--text); border-color: var(--accent); }
+
+    .follower-card.is-starred { border-color: rgba(245, 158, 11, 0.5); box-shadow: inset 3px 0 0 var(--gold); }
+    .follower-card.is-sacrifice { border-color: rgba(220, 38, 38, 0.55); box-shadow: inset 3px 0 0 var(--accent); }
+    .follower-card.is-starred.is-sacrifice { box-shadow: inset 3px 0 0 var(--gold); }
+    .follower-card.is-dead-card { opacity: 0.92; }
+
+    .follower-top { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+    .avatar-img {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid var(--border-strong);
+    }
+    .avatar-img.is-dead { filter: grayscale(1); opacity: 0.75; }
+    .avatar-placeholder {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 20px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid var(--border-strong);
+    }
+    .avatar-placeholder.is-dead { background: var(--surface-raised); color: var(--text-muted); }
+
+    .follower-info { flex: 1; min-width: 0; }
+    .follower-name-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .follower-name { font-size: 16px; font-weight: 600; }
+    .badges-inline { display: flex; gap: 4px; flex-wrap: wrap; }
+    .star-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+    .elderly-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--elderly-soft);
+      color: var(--elderly);
+      border: 1px solid rgba(167, 139, 250, 0.4);
+    }
+    .sacrifice-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--red);
+      border: 1px solid rgba(220, 38, 38, 0.35);
+    }
+    .follower-note { font-size: 13px; color: var(--text-secondary); margin-top: 3px; word-break: break-word; }
+
+    .traits-wrap { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .trait-badge { font-size: 11px; padding: 2px 7px; border-radius: 6px; font-weight: 500; }
+    .trait-pos { background: var(--positive-soft); color: var(--positive); }
+    .trait-neg { background: var(--red-soft); color: var(--red); }
+
+    .death-reason-pill {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--surface-raised);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+
+    .follower-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .star-toggle-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+    .star-banner { padding: 8px 10px; border-radius: 8px; background: var(--gold-soft); color: var(--gold); font-size: 13px; font-weight: 600; margin-bottom: 8px; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .elderly-banner { padding: 8px 10px; border-radius: 8px; background: var(--elderly-soft); color: var(--elderly); font-size: 13px; font-weight: 600; margin-bottom: 8px; border: 1px solid rgba(167, 139, 250, 0.35); }
+
+    .empty-note { font-size: 14px; color: var(--text-muted); text-align: center; padding: 12px 0; }
+    .hidden { display: none !important; }
+
+    .nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      z-index: 100;
+    }
+    .nav-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 8px 8px calc(10px + env(safe-area-inset-bottom));
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--text); background: var(--accent-soft); }
+
+    .auth-box {
+      max-width: 360px;
+      margin: 110px auto;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      text-align: center;
+    }
+    .auth-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+    .auth-box h2 { font-size: 24px; font-weight: 600; margin-bottom: 4px; }
+    .auth-sub { font-size: 14px; color: var(--text-secondary); margin-bottom: 24px; }
+    .auth-msg { margin-top: 12px; font-size: 13px; color: var(--red); }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-panel {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      padding: 20px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 420px;
+    }
+    .modal-panel-tall { max-height: 86vh; overflow-y: auto; }
+    .modal-title { font-size: 16px; font-weight: 600; margin-bottom: 10px; }
+    .modal-text { font-size: 14px; color: var(--text-secondary); margin-bottom: 14px; }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .modal-actions .btn-secondary { margin-top: 0; }
+
+    .detail-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .sacrifice-banner { padding: 8px 10px; border-radius: 8px; background: var(--accent-soft); color: var(--red); font-size: 13px; font-weight: 500; margin-bottom: 8px; }
+    .death-banner { padding: 8px 10px; border-radius: 8px; background: var(--surface-raised); color: var(--text); font-size: 13px; border: 1px solid var(--border-strong); }
+
+    .field-label { display: block; font-size: 13px; color: var(--text-secondary); margin-bottom: 4px; }
+    .field-label input, .field-label textarea, .field-label select { margin-top: 6px; }
+    .time-section-label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+
+    .mini-trait-pool { display: flex; flex-wrap: wrap; gap: 6px; max-height: 130px; overflow-y: auto; }
+    .mini-chip {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--surface-raised);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .mini-chip.pos.is-selected { background: var(--positive-soft); border-color: var(--positive); color: var(--positive); font-weight: 600; }
+    .mini-chip.neg.is-selected { background: var(--red-soft); border-color: var(--red); color: var(--red); font-weight: 600; }
+
+    .toast-stack {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 528px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 300;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface-raised);
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--accent);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .toast-error { border-left-color: var(--red); }
+    .toast-out { opacity: 0; transform: translateY(6px); }
+    .toast-msg { flex: 1; min-width: 0; }
+    .toast-close { background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 4px; }
+  </style>
+</head>
+<body>
+  <div id="auth" class="auth-box">
+    <div class="auth-mark" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 19h20L12 2z"/><circle cx="12" cy="14" r="2"/></svg>
+    </div>
+    <h2>Культ Ягненка</h2>
+    <p class="auth-sub">Реестр последователей, жертв и кладбище</p>
+    <button type="button" class="btn" onclick="quickLogin()">Войти в культ</button>
+    <button type="button" class="btn btn-secondary install-trigger hidden" onclick="installPWA()">Установить приложение</button>
+    <p id="auth-msg" class="auth-msg"></p>
+  </div>
+
+  <div id="app" class="hidden">
+    <header>
+      <div class="header-inner">
+        <div class="brand">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L2 19h20L12 2z"/><circle cx="12" cy="14" r="2"/></svg>
+          <h1>Культ Ягненка</h1>
+        </div>
+        <div class="header-actions"><a href="../" class="icon-btn" title="На главную">Хаб</a>
+          <button type="button" class="icon-btn icon-btn-accent install-trigger hidden" onclick="installPWA()">Установить</button>
+          <button type="button" class="icon-btn" onclick="toggleTheme()">Тема</button>
+          <button type="button" class="icon-btn" onclick="signOutUser()">Выйти</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="content" id="content"></div>
+
+    <nav class="nav">
+      <div class="nav-inner">
+        <button type="button" class="nav-btn" data-tab="new" onclick="showTab('new')">
+          <span>Новый житель</span>
+        </button>
+        <button type="button" class="nav-btn active" data-tab="alive" onclick="showTab('alive')">
+          <span>Список</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="graveyard" onclick="showTab('graveyard')">
+          <span>Кладбище</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <div id="ios-install-modal" class="modal-backdrop">
+    <div class="modal-panel">
+      <h3 class="modal-title">Установка на iPhone / iPad</h3>
+      <p class="modal-text">Нажмите кнопку «Поделиться» в Safari и выберите «На экран «Домой»».</p>
+      <button type="button" class="btn" onclick="closeIosInstallModal()">Понятно</button>
+    </div>
+  </div>
+
+  <div id="app-modal" class="modal-backdrop" role="dialog" aria-modal="true"></div>
+  <div id="toast-container" class="toast-stack" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Hub — Мои приложения</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./byt/icon-192.png">
+  <link rel="apple-touch-icon" href="./byt/icon-192.png">
+  <meta name="theme-color" id="meta-theme-color" content="#141614">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #141614;
+      --surface: #1b1e1c;
+      --surface-raised: #242926;
+      --border: rgba(244, 247, 244, 0.1);
+      --border-strong: rgba(244, 247, 244, 0.18);
+      --text: #f3f7f4;
+      --text-secondary: #aab6ae;
+      --text-muted: #76847b;
+      --accent: #52b73b;
+    }
+    .light {
+      --bg: #f3f6f4;
+      --surface: #ffffff;
+      --surface-raised: #e8efe9;
+      --border: rgba(15, 28, 18, 0.1);
+      --border-strong: rgba(15, 28, 18, 0.18);
+      --text: #111c13;
+      --text-secondary: #495c4d;
+      --text-muted: #6c8070;
+      --accent: #2f8e22;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 640px; margin: 0 auto; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .brand h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand p { font-size: 14px; color: var(--text-secondary); margin-top: 2px; }
+    .theme-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .tile {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .tile:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+    .tile-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--surface-raised);
+      border: 1px solid var(--border);
+    }
+    .tile-body { min-width: 0; }
+    .tile-title { font-size: 17px; font-weight: 700; line-height: 1.2; }
+    .tile-desc { font-size: 13px; color: var(--text-secondary); margin-top: 3px; }
+    .tile-tag {
+      display: inline-block;
+      margin-top: 7px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-raised);
+      color: var(--text-muted);
+    }
+    .tile-byt { border-left: 3px solid #d97706; }
+    .tile-bytbot { border-left: 3px solid #d97706; }
+    .tile-monster { border-left: 3px solid #52b73b; }
+    .tile-cotl { border-left: 3px solid #dc2626; }
+    .note {
+      margin-top: 22px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>Hub</h1>
+        <p>Все личные PWA в одном месте</p>
+      </div>
+      <button type="button" class="theme-btn" onclick="toggleTheme()">Тема</button>
+    </header>
+
+    <div class="grid">
+      <a class="tile tile-byt" href="./byt/">
+        <img class="tile-icon" src="./byt/icon-192.png" alt="Бытовуха">
+        <div class="tile-body">
+          <div class="tile-title">Бытовуха</div>
+          <div class="tile-desc">Задачи, покупки, события, места и идеи</div>
+          <span class="tile-tag">/byt/</span>
+        </div>
+      </a>
+
+      <a class="tile tile-bytbot" href="./bytbot/">
+        <img class="tile-icon" src="./bytbot/icon-192.png" alt="Питомцы">
+        <div class="tile-body">
+          <div class="tile-title">Питомцы</div>
+          <div class="tile-desc">Вес, напоминания, фото и уход</div>
+          <span class="tile-tag">/bytbot/</span>
+        </div>
+      </a>
+
+      <a class="tile tile-monster" href="./monster/">
+        <img class="tile-icon" src="./monster/icon-512.png" alt="Drink Log">
+        <div class="tile-body">
+          <div class="tile-title">Drink Log</div>
+          <div class="tile-desc">Оценки энергетиков и напитков</div>
+          <span class="tile-tag">/monster/</span>
+        </div>
+      </a>
+
+      <a class="tile tile-cotl" href="./cotl/">
+        <img class="tile-icon" src="./cotl/icon-512.png" alt="Культ Ягнёнка">
+        <div class="tile-body">
+          <div class="tile-title">Культ Ягнёнка</div>
+          <div class="tile-desc">Учёт последователей и записей</div>
+          <span class="tile-tag">/cotl/</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="note">
+      Каждый раздел сохраняет свой собственный Service Worker, манифест и коллекции Firestore (<code>bytovyha-18d1c</code>) без конфликтов ID и стилей. В шапке каждого приложения есть кнопка <strong>«Хаб»</strong> для возврата сюда.
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const saved = localStorage.getItem('hub-theme');
+      const isLight = saved === 'light';
+      document.body.classList.toggle('light', isLight);
+      const meta = document.getElementById('meta-theme-color');
+      if (meta) meta.setAttribute('content', isLight ? '#f3f6f4' : '#141614');
+    })();
+    function toggleTheme() {
+      const isLight = document.body.classList.toggle('light');
+      localStorage.setItem('hub-theme', isLight ? 'light' : 'dark');
+      const meta = document.getElementById('meta-theme-color');
+      if (meta) meta.setAttribute('content', isLight ? '#f3f6f4' : '#141614');
+    }
+  </script>
+</body>
+</html>

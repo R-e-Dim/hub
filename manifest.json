@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "Hub — Мои приложения",
+  "short_name": "Hub",
+  "description": "Единая главная страница для Бытовухи, Питомцев, Drink Log и Культа Ягнёнка",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#141614",
+  "theme_color": "#1b1e1c",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./byt/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./byt/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
