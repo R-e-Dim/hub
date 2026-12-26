@@ -150,8 +150,136 @@
 
       v.innerHTML = `
         <div class="row" style="margin-bottom:10px;">
-          <input class="ctrl" style="flex:1;" placeholder="Поиск..." value="${esc(search)}" oninput="search=this.value.toLowerCase();render();" />
-          <button class="btn ${onlyUrgent?'primary':''}" onclick="onlyUrgent=!onlyUrgent;render();">Срочные</button>
+          <input class="ctrl" style="flex:1;" placeholder="Поиск..." value="${esc(search)}" oninput="search=this.value.toLowerCase();
+    const FB_KEY = 'byt_fb_url_v1';
+    const hdr = document.querySelector('header');
+    const syncBtn = document.createElement('button');
+    syncBtn.className = 'hub-btn';
+    syncBtn.textContent = 'Синк / JSON';
+    syncBtn.style.cursor = 'pointer';
+    hdr.appendChild(syncBtn);
+
+    async function pullFirebase(){
+      const url = localStorage.getItem(FB_KEY);
+      if(!url) return;
+      try {
+        const r = await fetch(url);
+        if(!r.ok) return;
+        const remote = await r.json();
+        if(remote && typeof remote === 'object'){
+          db = {...def, ...remote};
+          localStorage.setItem(KEY, JSON.stringify(db));
+          render();
+        }
+      } catch {}
+    }
+    const origSave = save;
+    save = function(){
+      origSave();
+      const url = localStorage.getItem(FB_KEY);
+      if(url){
+        fetch(url, {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(db)}).catch(()=>{});
+      }
+    };
+    syncBtn.onclick = ()=>{
+      document.getElementById('fbUrl').value = localStorage.getItem(FB_KEY) || '';
+      document.getElementById('cfgDlg').showModal();
+    };
+    document.getElementById('cfgClose').onclick = ()=>document.getElementById('cfgDlg').close();
+    document.getElementById('cfgForm').onsubmit = async (e)=>{
+      e.preventDefault();
+      const u = document.getElementById('fbUrl').value.trim();
+      if(u) localStorage.setItem(FB_KEY, u); else localStorage.removeItem(FB_KEY);
+      document.getElementById('cfgDlg').close();
+      await pullFirebase();
+      save();
+    };
+    document.getElementById('btnExport').onclick = ()=>{
+      const blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'byt-backup.json';
+      a.click();
+    };
+    document.getElementById('fileImport').onchange = async (e)=>{
+      const file = e.target.files?.[0];
+      if(!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        db = {...def, ...data};
+        save(); render();
+        document.getElementById('cfgDlg').close();
+      } catch { alert('Неверный JSON'); }
+    };
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
+    pullFirebase();
+
+    render();" />
+          <button class="btn ${onlyUrgent?'primary':''}" onclick="onlyUrgent=!onlyUrgent;
+    const FB_KEY = 'byt_fb_url_v1';
+    const hdr = document.querySelector('header');
+    const syncBtn = document.createElement('button');
+    syncBtn.className = 'hub-btn';
+    syncBtn.textContent = 'Синк / JSON';
+    syncBtn.style.cursor = 'pointer';
+    hdr.appendChild(syncBtn);
+
+    async function pullFirebase(){
+      const url = localStorage.getItem(FB_KEY);
+      if(!url) return;
+      try {
+        const r = await fetch(url);
+        if(!r.ok) return;
+        const remote = await r.json();
+        if(remote && typeof remote === 'object'){
+          db = {...def, ...remote};
+          localStorage.setItem(KEY, JSON.stringify(db));
+          render();
+        }
+      } catch {}
+    }
+    const origSave = save;
+    save = function(){
+      origSave();
+      const url = localStorage.getItem(FB_KEY);
+      if(url){
+        fetch(url, {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(db)}).catch(()=>{});
+      }
+    };
+    syncBtn.onclick = ()=>{
+      document.getElementById('fbUrl').value = localStorage.getItem(FB_KEY) || '';
+      document.getElementById('cfgDlg').showModal();
+    };
+    document.getElementById('cfgClose').onclick = ()=>document.getElementById('cfgDlg').close();
+    document.getElementById('cfgForm').onsubmit = async (e)=>{
+      e.preventDefault();
+      const u = document.getElementById('fbUrl').value.trim();
+      if(u) localStorage.setItem(FB_KEY, u); else localStorage.removeItem(FB_KEY);
+      document.getElementById('cfgDlg').close();
+      await pullFirebase();
+      save();
+    };
+    document.getElementById('btnExport').onclick = ()=>{
+      const blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'byt-backup.json';
+      a.click();
+    };
+    document.getElementById('fileImport').onchange = async (e)=>{
+      const file = e.target.files?.[0];
+      if(!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        db = {...def, ...data};
+        save(); render();
+        document.getElementById('cfgDlg').close();
+      } catch { alert('Неверный JSON'); }
+    };
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
+    pullFirebase();
+
+    render();">Срочные</button>
         </div>
         ${items.length ? items.map(x=>`
           <article class="card ${x.urgent?'urgent':''} ${x.done?'done':''}">
@@ -172,8 +300,136 @@
       `;
     }
 
-    window.toggle = (t,id,k)=>{ const it=db[t].find(x=>x.id===id); if(!it)return; it[k]=!it[k]; save(); render(); };
-    window.delItem = (t,id)=>{ db[t]=db[t].filter(x=>x.id!==id); save(); render(); };
+    window.toggle = (t,id,k)=>{ const it=db[t].find(x=>x.id===id); if(!it)return; it[k]=!it[k]; save(); 
+    const FB_KEY = 'byt_fb_url_v1';
+    const hdr = document.querySelector('header');
+    const syncBtn = document.createElement('button');
+    syncBtn.className = 'hub-btn';
+    syncBtn.textContent = 'Синк / JSON';
+    syncBtn.style.cursor = 'pointer';
+    hdr.appendChild(syncBtn);
+
+    async function pullFirebase(){
+      const url = localStorage.getItem(FB_KEY);
+      if(!url) return;
+      try {
+        const r = await fetch(url);
+        if(!r.ok) return;
+        const remote = await r.json();
+        if(remote && typeof remote === 'object'){
+          db = {...def, ...remote};
+          localStorage.setItem(KEY, JSON.stringify(db));
+          render();
+        }
+      } catch {}
+    }
+    const origSave = save;
+    save = function(){
+      origSave();
+      const url = localStorage.getItem(FB_KEY);
+      if(url){
+        fetch(url, {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(db)}).catch(()=>{});
+      }
+    };
+    syncBtn.onclick = ()=>{
+      document.getElementById('fbUrl').value = localStorage.getItem(FB_KEY) || '';
+      document.getElementById('cfgDlg').showModal();
+    };
+    document.getElementById('cfgClose').onclick = ()=>document.getElementById('cfgDlg').close();
+    document.getElementById('cfgForm').onsubmit = async (e)=>{
+      e.preventDefault();
+      const u = document.getElementById('fbUrl').value.trim();
+      if(u) localStorage.setItem(FB_KEY, u); else localStorage.removeItem(FB_KEY);
+      document.getElementById('cfgDlg').close();
+      await pullFirebase();
+      save();
+    };
+    document.getElementById('btnExport').onclick = ()=>{
+      const blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'byt-backup.json';
+      a.click();
+    };
+    document.getElementById('fileImport').onchange = async (e)=>{
+      const file = e.target.files?.[0];
+      if(!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        db = {...def, ...data};
+        save(); render();
+        document.getElementById('cfgDlg').close();
+      } catch { alert('Неверный JSON'); }
+    };
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
+    pullFirebase();
+
+    render(); };
+    window.delItem = (t,id)=>{ db[t]=db[t].filter(x=>x.id!==id); save(); 
+    const FB_KEY = 'byt_fb_url_v1';
+    const hdr = document.querySelector('header');
+    const syncBtn = document.createElement('button');
+    syncBtn.className = 'hub-btn';
+    syncBtn.textContent = 'Синк / JSON';
+    syncBtn.style.cursor = 'pointer';
+    hdr.appendChild(syncBtn);
+
+    async function pullFirebase(){
+      const url = localStorage.getItem(FB_KEY);
+      if(!url) return;
+      try {
+        const r = await fetch(url);
+        if(!r.ok) return;
+        const remote = await r.json();
+        if(remote && typeof remote === 'object'){
+          db = {...def, ...remote};
+          localStorage.setItem(KEY, JSON.stringify(db));
+          render();
+        }
+      } catch {}
+    }
+    const origSave = save;
+    save = function(){
+      origSave();
+      const url = localStorage.getItem(FB_KEY);
+      if(url){
+        fetch(url, {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(db)}).catch(()=>{});
+      }
+    };
+    syncBtn.onclick = ()=>{
+      document.getElementById('fbUrl').value = localStorage.getItem(FB_KEY) || '';
+      document.getElementById('cfgDlg').showModal();
+    };
+    document.getElementById('cfgClose').onclick = ()=>document.getElementById('cfgDlg').close();
+    document.getElementById('cfgForm').onsubmit = async (e)=>{
+      e.preventDefault();
+      const u = document.getElementById('fbUrl').value.trim();
+      if(u) localStorage.setItem(FB_KEY, u); else localStorage.removeItem(FB_KEY);
+      document.getElementById('cfgDlg').close();
+      await pullFirebase();
+      save();
+    };
+    document.getElementById('btnExport').onclick = ()=>{
+      const blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'byt-backup.json';
+      a.click();
+    };
+    document.getElementById('fileImport').onchange = async (e)=>{
+      const file = e.target.files?.[0];
+      if(!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        db = {...def, ...data};
+        save(); render();
+        document.getElementById('cfgDlg').close();
+      } catch { alert('Неверный JSON'); }
+    };
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
+    pullFirebase();
+
+    render(); };
     window.editItem = (t,id)=>{
       const it = db[t].find(x=>x.id===id); if(!it)return;
       document.getElementById('dlgTitle').textContent='Редактировать';
@@ -206,15 +462,225 @@
         cat: tab==='ideas' ? document.getElementById('fCat').value : undefined
       };
       db[tab] = id ? db[tab].map(x=>x.id===id?payload:x) : [payload,...db[tab]];
-      save(); document.getElementById('dlg').close(); render();
+      save(); document.getElementById('dlg').close(); 
+    const FB_KEY = 'byt_fb_url_v1';
+    const hdr = document.querySelector('header');
+    const syncBtn = document.createElement('button');
+    syncBtn.className = 'hub-btn';
+    syncBtn.textContent = 'Синк / JSON';
+    syncBtn.style.cursor = 'pointer';
+    hdr.appendChild(syncBtn);
+
+    async function pullFirebase(){
+      const url = localStorage.getItem(FB_KEY);
+      if(!url) return;
+      try {
+        const r = await fetch(url);
+        if(!r.ok) return;
+        const remote = await r.json();
+        if(remote && typeof remote === 'object'){
+          db = {...def, ...remote};
+          localStorage.setItem(KEY, JSON.stringify(db));
+          render();
+        }
+      } catch {}
+    }
+    const origSave = save;
+    save = function(){
+      origSave();
+      const url = localStorage.getItem(FB_KEY);
+      if(url){
+        fetch(url, {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(db)}).catch(()=>{});
+      }
+    };
+    syncBtn.onclick = ()=>{
+      document.getElementById('fbUrl').value = localStorage.getItem(FB_KEY) || '';
+      document.getElementById('cfgDlg').showModal();
+    };
+    document.getElementById('cfgClose').onclick = ()=>document.getElementById('cfgDlg').close();
+    document.getElementById('cfgForm').onsubmit = async (e)=>{
+      e.preventDefault();
+      const u = document.getElementById('fbUrl').value.trim();
+      if(u) localStorage.setItem(FB_KEY, u); else localStorage.removeItem(FB_KEY);
+      document.getElementById('cfgDlg').close();
+      await pullFirebase();
+      save();
+    };
+    document.getElementById('btnExport').onclick = ()=>{
+      const blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'byt-backup.json';
+      a.click();
+    };
+    document.getElementById('fileImport').onchange = async (e)=>{
+      const file = e.target.files?.[0];
+      if(!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        db = {...def, ...data};
+        save(); render();
+        document.getElementById('cfgDlg').close();
+      } catch { alert('Неверный JSON'); }
+    };
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
+    pullFirebase();
+
+    render();
     };
 
     document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=()=>{
       document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
       b.classList.add('active');
-      tab=b.dataset.tab; search=''; onlyUrgent=false; render();
+      tab=b.dataset.tab; search=''; onlyUrgent=false; 
+    const FB_KEY = 'byt_fb_url_v1';
+    const hdr = document.querySelector('header');
+    const syncBtn = document.createElement('button');
+    syncBtn.className = 'hub-btn';
+    syncBtn.textContent = 'Синк / JSON';
+    syncBtn.style.cursor = 'pointer';
+    hdr.appendChild(syncBtn);
+
+    async function pullFirebase(){
+      const url = localStorage.getItem(FB_KEY);
+      if(!url) return;
+      try {
+        const r = await fetch(url);
+        if(!r.ok) return;
+        const remote = await r.json();
+        if(remote && typeof remote === 'object'){
+          db = {...def, ...remote};
+          localStorage.setItem(KEY, JSON.stringify(db));
+          render();
+        }
+      } catch {}
+    }
+    const origSave = save;
+    save = function(){
+      origSave();
+      const url = localStorage.getItem(FB_KEY);
+      if(url){
+        fetch(url, {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(db)}).catch(()=>{});
+      }
+    };
+    syncBtn.onclick = ()=>{
+      document.getElementById('fbUrl').value = localStorage.getItem(FB_KEY) || '';
+      document.getElementById('cfgDlg').showModal();
+    };
+    document.getElementById('cfgClose').onclick = ()=>document.getElementById('cfgDlg').close();
+    document.getElementById('cfgForm').onsubmit = async (e)=>{
+      e.preventDefault();
+      const u = document.getElementById('fbUrl').value.trim();
+      if(u) localStorage.setItem(FB_KEY, u); else localStorage.removeItem(FB_KEY);
+      document.getElementById('cfgDlg').close();
+      await pullFirebase();
+      save();
+    };
+    document.getElementById('btnExport').onclick = ()=>{
+      const blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'byt-backup.json';
+      a.click();
+    };
+    document.getElementById('fileImport').onchange = async (e)=>{
+      const file = e.target.files?.[0];
+      if(!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        db = {...def, ...data};
+        save(); render();
+        document.getElementById('cfgDlg').close();
+      } catch { alert('Неверный JSON'); }
+    };
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
+    pullFirebase();
+
+    render();
     });
+    
+    const FB_KEY = 'byt_fb_url_v1';
+    const hdr = document.querySelector('header');
+    const syncBtn = document.createElement('button');
+    syncBtn.className = 'hub-btn';
+    syncBtn.textContent = 'Синк / JSON';
+    syncBtn.style.cursor = 'pointer';
+    hdr.appendChild(syncBtn);
+
+    async function pullFirebase(){
+      const url = localStorage.getItem(FB_KEY);
+      if(!url) return;
+      try {
+        const r = await fetch(url);
+        if(!r.ok) return;
+        const remote = await r.json();
+        if(remote && typeof remote === 'object'){
+          db = {...def, ...remote};
+          localStorage.setItem(KEY, JSON.stringify(db));
+          render();
+        }
+      } catch {}
+    }
+    const origSave = save;
+    save = function(){
+      origSave();
+      const url = localStorage.getItem(FB_KEY);
+      if(url){
+        fetch(url, {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(db)}).catch(()=>{});
+      }
+    };
+    syncBtn.onclick = ()=>{
+      document.getElementById('fbUrl').value = localStorage.getItem(FB_KEY) || '';
+      document.getElementById('cfgDlg').showModal();
+    };
+    document.getElementById('cfgClose').onclick = ()=>document.getElementById('cfgDlg').close();
+    document.getElementById('cfgForm').onsubmit = async (e)=>{
+      e.preventDefault();
+      const u = document.getElementById('fbUrl').value.trim();
+      if(u) localStorage.setItem(FB_KEY, u); else localStorage.removeItem(FB_KEY);
+      document.getElementById('cfgDlg').close();
+      await pullFirebase();
+      save();
+    };
+    document.getElementById('btnExport').onclick = ()=>{
+      const blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'byt-backup.json';
+      a.click();
+    };
+    document.getElementById('fileImport').onchange = async (e)=>{
+      const file = e.target.files?.[0];
+      if(!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        db = {...def, ...data};
+        save(); render();
+        document.getElementById('cfgDlg').close();
+      } catch { alert('Неверный JSON'); }
+    };
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
+    pullFirebase();
+
     render();
   </script>
+
+  <dialog id="cfgDlg">
+    <form method="dialog" class="form" id="cfgForm">
+      <h3 style="margin:0;">Синхронизация и бэкап</h3>
+      <label>Firebase RTDB / Firestore URL (опционально)
+        <input class="ctrl" id="fbUrl" placeholder="https://your-project.firebaseio.com/byt.json" />
+      </label>
+      <div class="row">
+        <button class="btn" type="button" id="btnExport">Экспорт JSON</button>
+        <label class="btn" style="margin:0;cursor:pointer;">Импорт JSON <input type="file" id="fileImport" accept="application/json" style="display:none;" /></label>
+      </div>
+      <div class="row" style="justify-content:flex-end;">
+        <button class="btn" type="button" id="cfgClose">Закрыть</button>
+        <button class="btn primary" type="submit">Сохранить и синк</button>
+      </div>
+    </form>
+  </dialog>
+
 </body>
 </html>

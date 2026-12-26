@@ -9,39 +9,158 @@
   <style>
     :root { --bg:#121214; --surface:#1b1b1f; --surface-2:#242429; --border:#313138; --text:#f3f3f6; --muted:#a1a1ad; --accent:#ff8c1a; --accent-soft:rgba(255,140,26,0.16); --radius:16px; }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); padding-bottom:84px; }
-    header { position:sticky; top:0; z-index:20; background:rgba(18,18,20,0.94); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); padding:12px 16px; display:flex; align-items:center; justify-content:space-between; }
-    .brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:18px; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); padding-bottom:88px; }
+    header { position:sticky; top:0; z-index:20; background:rgba(18,18,20,0.94); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:17px; }
     .brand img { width:28px; height:28px; border-radius:8px; }
-    .hub-btn { color:var(--muted); text-decoration:none; font-size:12px; background:var(--surface-2); border:1px solid var(--border); padding:6px 10px; border-radius:999px; }
-    .wrap { max-width:760px; margin:0 auto; padding:16px; }
-    .card { background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--accent); border-radius:var(--radius); padding:16px; margin-bottom:12px; }
+    .btn-pill { color:var(--muted); text-decoration:none; font-size:12px; background:var(--surface-2); border:1px solid var(--border); padding:6px 10px; border-radius:999px; cursor:pointer; }
+    .wrap { max-width:760px; margin:0 auto; padding:14px 16px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--accent); border-radius:var(--radius); padding:14px; margin-bottom:12px; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .ctrl { width:100%; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:12px; padding:10px 12px; outline:none; }
+    .btn { border:1px solid var(--border); background:var(--surface-2); color:var(--text); padding:7px 11px; border-radius:10px; font-size:12px; cursor:pointer; }
+    .btn.primary { background:var(--accent); border-color:var(--accent); color:#121214; font-weight:700; }
+    .btn.danger { border-color:rgba(255,77,79,0.5); color:#ff8587; }
+    .fab { position:fixed; right:18px; bottom:84px; width:56px; height:56px; border-radius:50%; border:none; background:var(--accent); color:#121214; font-size:30px; font-weight:700; cursor:pointer; }
     nav.bottom-nav { position:fixed; left:0; right:0; bottom:0; background:rgba(22,22,26,0.96); border-top:1px solid var(--border); display:grid; grid-template-columns:repeat(3,1fr); padding:6px; }
     .nav-btn { background:none; border:none; color:var(--muted); padding:8px; border-radius:12px; font-size:12px; cursor:pointer; }
     .nav-btn.active { color:var(--accent); background:var(--accent-soft); font-weight:600; }
+    dialog { width:min(500px,calc(100% - 24px)); border:1px solid var(--border); border-radius:18px; background:var(--surface); color:var(--text); padding:18px; }
+    label { display:flex; flex-direction:column; gap:6px; font-size:13px; color:var(--muted); margin-bottom:10px; }
   </style>
 </head>
 <body>
   <header>
     <div class="brand"><img src="./icon-192.png" alt="" /><span>Напитки</span></div>
-    <a class="hub-btn" href="../">← Хаб</a>
+    <div class="row">
+      <button class="btn-pill" id="syncBtn">Синк / JSON</button>
+      <a class="btn-pill" href="../">← Хаб</a>
+    </div>
   </header>
   <main class="wrap" id="view"></main>
+  <button class="fab" id="fab">+</button>
   <nav class="bottom-nav">
     <button class="nav-btn active" data-t="main">Обзор</button>
-    <button class="nav-btn" data-t="list">Список</button>
+    <button class="nav-btn" data-t="list">Записи</button>
     <button class="nav-btn" data-t="log">Журнал</button>
   </nav>
+
+  <dialog id="dlg">
+    <form method="dialog" id="dlgForm">
+      <h3 style="margin:0 0 12px;">Новая запись</h3>
+      <label>Название * <input class="ctrl" id="fName" required /></label>
+      <label>Значение / метка (вес г, срок, оценка, черта) <input class="ctrl" id="fMeta" /></label>
+      <label>Заметка <textarea class="ctrl" id="fNote" rows="3"></textarea></label>
+      <div class="row" style="justify-content:flex-end;">
+        <button class="btn" type="button" id="dlgCancel">Отмена</button>
+        <button class="btn primary" type="submit">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="cfgDlg">
+    <form method="dialog" id="cfgForm">
+      <h3 style="margin:0 0 12px;">Firebase и бэкап</h3>
+      <label>Firebase URL (.json) <input class="ctrl" id="fbUrl" placeholder="https://.../app.json" /></label>
+      <div class="row" style="margin-bottom:12px;">
+        <button class="btn" type="button" id="btnExp">Экспорт JSON</button>
+        <label class="btn" style="margin:0;cursor:pointer;">Импорт JSON <input type="file" id="fileImp" accept="application/json" style="display:none;" /></label>
+      </div>
+      <div class="row" style="justify-content:flex-end;">
+        <button class="btn" type="button" id="cfgClose">Закрыть</button>
+        <button class="btn primary" type="submit">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+
   <script>
-    const view = document.getElementById('view');
-    const render = t => {
-      view.innerHTML = `<div class="card"><h2 style="margin:0 0 6px;">${t==='main'?'Напитки':t==='list'?'Список':'Журнал'}</h2><p style="margin:0;color:var(--muted);">Оценка Monster Energy, Arizona и других напитков</p></div>`;
+    const KEY = 'monster_v2';
+const def = {
+  drinks: [
+    {id:'d1', brand:'Monster Energy', name:'Ultra / Original', rating:5, note:''},
+    {id:'d2', brand:'Arizona', name:'Green Tea', rating:5, note:''}
+  ]
+};
+    const FB_KEY = KEY + '_fb';
+    let db = load();
+    let tab = 'main';
+    let q = '';
+    function load(){ try { return {...def, ...JSON.parse(localStorage.getItem(KEY)||'{}')}; } catch { return structuredClone(def); } }
+    function save(){
+      localStorage.setItem(KEY, JSON.stringify(db));
+      const u = localStorage.getItem(FB_KEY);
+      if(u) fetch(u, {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(db)}).catch(()=>{});
+    }
+    async function pull(){
+      const u = localStorage.getItem(FB_KEY);
+      if(!u) return;
+      try {
+        const r = await fetch(u);
+        if(r.ok){ const d = await r.json(); if(d && typeof d==='object'){ db={...def,...d}; localStorage.setItem(KEY,JSON.stringify(db)); render(); } }
+      } catch {}
+    }
+    const esc = s => String(s||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+    function getArr(){ return Object.values(db).find(Array.isArray) || []; }
+    function render(){
+      const v = document.getElementById('view');
+      const arr = getArr().filter(x => !q || JSON.stringify(x).toLowerCase().includes(q));
+      if(tab==='main'){
+        v.innerHTML = `<div class="card"><h2 style="margin:0 0 6px;">Напитки</h2><p style="margin:0;color:var(--muted);">Оценка Monster Energy, Arizona и других напитков</p><p style="margin:10px 0 0;color:var(--accent);font-weight:700;">Записей: ${getArr().length}</p></div>`;
+        return;
+      }
+      v.innerHTML = `
+        <input class="ctrl" style="margin-bottom:12px;" placeholder="Поиск..." value="${esc(q)}" oninput="q=this.value.toLowerCase();render();" />
+        ${arr.length ? arr.map((x,i)=>`
+          <div class="card">
+            <strong>${esc(x.name || x.title || 'Запись')}</strong>
+            <div style="color:var(--accent);font-size:12px;margin-top:4px;">${esc(x.meta || x.weightG || x.rating || x.traits || x.expires || '')}</div>
+            ${x.note?`<div style="color:var(--muted);font-size:13px;margin-top:6px;">${esc(x.note)}</div>`:''}
+            <div style="margin-top:10px;"><button class="btn danger" onclick="delAt(${i})">Удалить</button></div>
+          </div>
+        `).join('') : '<div class="card" style="color:var(--muted);">Пока пусто</div>'}
+      `;
+    }
+    window.delAt = i => {
+      const k = Object.keys(db).find(key => Array.isArray(db[key]));
+      if(k){ db[k].splice(i,1); save(); render(); }
+    };
+    document.getElementById('fab').onclick = ()=>{ document.getElementById('dlgForm').reset(); document.getElementById('dlg').showModal(); };
+    document.getElementById('dlgCancel').onclick = ()=>document.getElementById('dlg').close();
+    document.getElementById('dlgForm').onsubmit = e => {
+      e.preventDefault();
+      const k = Object.keys(db).find(key => Array.isArray(db[key]));
+      if(k){
+        db[k].unshift({ id:crypto.randomUUID(), name:document.getElementById('fName').value.trim(), meta:document.getElementById('fMeta').value.trim(), note:document.getElementById('fNote').value.trim() });
+        save();
+      }
+      document.getElementById('dlg').close();
+      tab='list';
+      document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.t==='list'));
+      render();
+    };
+    document.getElementById('syncBtn').onclick = ()=>{ document.getElementById('fbUrl').value = localStorage.getItem(FB_KEY)||''; document.getElementById('cfgDlg').showModal(); };
+    document.getElementById('cfgClose').onclick = ()=>document.getElementById('cfgDlg').close();
+    document.getElementById('cfgForm').onsubmit = async e => {
+      e.preventDefault();
+      const u = document.getElementById('fbUrl').value.trim();
+      if(u) localStorage.setItem(FB_KEY, u); else localStorage.removeItem(FB_KEY);
+      document.getElementById('cfgDlg').close();
+      await pull(); save();
+    };
+    document.getElementById('btnExp').onclick = ()=>{
+      const blob = new Blob([JSON.stringify(db,null,2)], {type:'application/json'});
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'monster-backup.json'; a.click();
+    };
+    document.getElementById('fileImp').onchange = async e => {
+      const f = e.target.files?.[0]; if(!f) return;
+      try { db={...def,...JSON.parse(await f.text())}; save(); render(); document.getElementById('cfgDlg').close(); } catch { alert('Неверный JSON'); }
     };
     document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=()=>{
       document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
-      b.classList.add('active'); render(b.dataset.t);
+      b.classList.add('active'); tab=b.dataset.t; render();
     });
-    render('main');
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
+    pull(); render();
   </script>
 </body>
 </html>
